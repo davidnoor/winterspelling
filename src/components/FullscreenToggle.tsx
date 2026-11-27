@@ -29,12 +29,22 @@ function isStandaloneMode(): boolean {
   );
 }
 
+function isIOSorIPad(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 export const FullscreenToggle: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(() => getIsFullscreen());
-  const supported = isFullscreenSupported() && !isStandaloneMode();
+  const [tip, setTip] = useState<string | null>(null);
+
+  const standalone = isStandaloneMode();
+  const canTryApi = isFullscreenSupported();
+  const showButton = !standalone && (canTryApi || isIOSorIPad());
 
   useEffect(() => {
-    if (!supported) return;
+    if (!canTryApi) return;
     const onChange = () => setIsFullscreen(getIsFullscreen());
     document.addEventListener('fullscreenchange', onChange);
     document.addEventListener('webkitfullscreenchange', onChange);
@@ -42,11 +52,26 @@ export const FullscreenToggle: React.FC = () => {
       document.removeEventListener('fullscreenchange', onChange);
       document.removeEventListener('webkitfullscreenchange', onChange);
     };
-  }, [supported]);
+  }, [canTryApi]);
 
-  if (!supported) return null;
+  useEffect(() => {
+    if (!tip) return;
+    const timer = window.setTimeout(() => setTip(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [tip]);
+
+  if (!showButton) return null;
+
+  const showInstallTip = () => {
+    setTip('For true Full Screen on iPad/iPhone, tap Share → "Add to Home Screen"!');
+  };
 
   const handleToggle = async () => {
+    if (!canTryApi) {
+      showInstallTip();
+      return;
+    }
+
     const doc = document as FullscreenDoc;
     const el = document.documentElement as FullscreenEl;
     try {
@@ -62,21 +87,36 @@ export const FullscreenToggle: React.FC = () => {
         } else if (el.webkitRequestFullscreen) {
           await el.webkitRequestFullscreen();
         }
+        // Check shortly after: Chrome on iPad exposes the API but doesn't enter fullscreen
+        window.setTimeout(() => {
+          if (!getIsFullscreen() && isIOSorIPad()) {
+            showInstallTip();
+          }
+        }, 300);
       }
     } catch {
-      // Ignore user-gesture or browser restrictions gracefully
+      if (isIOSorIPad()) {
+        showInstallTip();
+      }
     }
   };
 
   return (
-    <button
-      type="button"
-      className="fullscreen-fab"
-      onClick={handleToggle}
-      title={isFullscreen ? 'Exit Full Screen (Esc)' : 'Enter Full Screen'}
-      aria-label={isFullscreen ? 'Exit Full Screen' : 'Enter Full Screen'}
-    >
-      {isFullscreen ? '⤢ Exit Full Screen' : '⛶ Full Screen'}
-    </button>
+    <div className="fullscreen-fab-wrap">
+      {tip && (
+        <div className="fullscreen-tip" onClick={() => setTip(null)}>
+          <span>📱 {tip}</span>
+        </div>
+      )}
+      <button
+        type="button"
+        className="fullscreen-fab"
+        onClick={handleToggle}
+        title={isFullscreen ? 'Exit Full Screen (Esc)' : 'Enter Full Screen'}
+        aria-label={isFullscreen ? 'Exit Full Screen' : 'Enter Full Screen'}
+      >
+        {isFullscreen ? '⤢ Exit Full Screen' : '⛶ Full Screen'}
+      </button>
+    </div>
   );
 };

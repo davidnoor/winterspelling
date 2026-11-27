@@ -14,9 +14,11 @@ h1, h2, h3, .btn, .letter-slot, .free-spell-letters, .map-circle-num, .kb-key, .
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
   min-height: 100vh;
+  overscroll-behavior-y: none;
 }
 
 button {
@@ -1843,11 +1845,32 @@ button {
 }
 
 /* Floating Full Screen Toggle */
-.fullscreen-fab {
+.fullscreen-fab-wrap {
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.fullscreen-tip {
+  max-width: 280px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+  cursor: pointer;
+}
+
+.fullscreen-fab {
   padding: 9px 15px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.72);
