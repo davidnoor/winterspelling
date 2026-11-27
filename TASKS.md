@@ -28,7 +28,7 @@
 - [ ] Auto-generate matching emoji (and optional example sentence + spelling hint) for newly added custom words using a Vercel Serverless Function + AI API (e.g. Gemini)
 - [x] Add full-screen / immersive mode (Fullscreen toggle + PWA standalone app manifest for iPad/phone) so it feels more like a video game
 - [ ] Playtest with Winter and tune word difficulty, speech rate/voice selection, and favorite themes
-- [ ] Richer audio design (original, playful game feel):
+- [x] Richer audio design (original, playful game feel):
   - Light background music/ambience on the home/worlds screen + per-theme background music (with separate music & SFX mute toggles so spoken words stay crystal clear)
   - Celebratory chimes & fanfares when spelling a word right or finishing a lesson
   - Gentle nudge sounds on wrong letters, plus tactile UI sounds for button taps, entering a level, and starting a lesson

@@ -1,6 +1,8 @@
+import { soundEngine } from './soundEngine';
+
 /**
  * Web Speech API wrapper for pronouncing spelling words and example sentences.
- * Falls back gracefully if speechSynthesis is unavailable.
+ * Automatically ducks background music while speaking and falls back gracefully.
  */
 
 export function isSpeechSupported(): boolean {
@@ -36,6 +38,7 @@ export function speakText(text: string, rate = 0.88, onEnd?: () => void): void {
   }
   try {
     window.speechSynthesis.cancel();
+    soundEngine.duckMusic(true);
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
     utterance.rate = rate;
@@ -44,12 +47,15 @@ export function speakText(text: string, rate = 0.88, onEnd?: () => void): void {
     if (voice) {
       utterance.voice = voice;
     }
-    if (onEnd) {
-      utterance.onend = onEnd;
-      utterance.onerror = onEnd;
-    }
+    const handleDone = () => {
+      soundEngine.duckMusic(false);
+      onEnd?.();
+    };
+    utterance.onend = handleDone;
+    utterance.onerror = handleDone;
     window.speechSynthesis.speak(utterance);
   } catch {
+    soundEngine.duckMusic(false);
     onEnd?.();
   }
 }

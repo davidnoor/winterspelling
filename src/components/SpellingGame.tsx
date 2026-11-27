@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getLessonWords, getReviewWords } from '../data/themes';
 import { DifficultyMode, PlayerState, ThemePack, WordEntry } from '../types/game';
 import { playIdleNudge } from '../utils/companionSounds';
+import { soundEngine } from '../utils/soundEngine';
 import { isSpeechSupported, speakSentence, speakWord } from '../utils/speech';
 import { CelebrationBurst } from './CelebrationBurst';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -308,6 +309,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
         const nextStreak = streak + 1;
         const streakBonus = nextStreak >= 3 ? 2 : 0;
         const earned = modeMeta.reward + streakBonus;
+        soundEngine.playWordSuccess(nextStreak);
         setStreak(nextStreak);
         setLastEarned(earned);
         setLessonStarsEarned((prev) => prev + earned);
@@ -322,6 +324,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
         );
         onWordSuccess(theme.id, word, mode, earned, nextStreak);
       } else {
+        soundEngine.playWordWrong();
         setStreak(0);
         setStatus('wrong');
         if (mode === 3) {
@@ -349,6 +352,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
       if (status === 'success' || lessonComplete) return;
       registerActivity();
       const lower = char.toLowerCase();
+      soundEngine.playKeyTap(lower);
 
       if (mode === 3) {
         // Free Spell (no blanks)
@@ -388,6 +392,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
   const handleBackspace = useCallback(() => {
     if (status === 'success' || lessonComplete) return;
     registerActivity();
+    soundEngine.playBackspace();
 
     if (mode === 3) {
       setFreeSpellCheckedWrong(false);
@@ -428,6 +433,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
   const handleClear = useCallback(() => {
     if (status === 'success' || lessonComplete) return;
     registerActivity();
+    soundEngine.playBackspace();
     if (mode === 3) {
       setFreeSpellCheckedWrong(false);
       setFreeText('');
@@ -464,8 +470,10 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
 
   const handleNextStep = useCallback(() => {
     if (stepIndex + 1 >= queue.length) {
+      soundEngine.playLessonComplete();
       setLessonComplete(true);
     } else {
+      soundEngine.playTap();
       setStepIndex((prev) => prev + 1);
     }
   }, [stepIndex, queue.length]);
@@ -689,7 +697,11 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
                 className="btn btn-secondary"
                 onClick={() => {
                   registerActivity();
-                  setHintSecondsLeft((prev) => (prev > 0 ? 0 : HINT_DURATION_SECONDS));
+                  setHintSecondsLeft((prev) => {
+                    if (prev > 0) return 0;
+                    soundEngine.playHint();
+                    return HINT_DURATION_SECONDS;
+                  });
                 }}
               >
                 💡 {hintSecondsLeft > 0 ? `Hide Hint (${hintSecondsLeft}s)` : 'Hint'}

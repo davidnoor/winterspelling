@@ -1,3 +1,4 @@
+import { soundEngine } from './soundEngine';
 import { speakText } from './speech';
 
 let sharedAudioCtx: AudioContext | null = null;
@@ -55,7 +56,8 @@ const SOLO_PHRASES = [
  * and returns a short speech-bubble caption to show next to the character.
  */
 export function playIdleNudge(companionId: string, nudgeCount: number): string {
-  const ctx = getAudioContext();
+  const sfxOn = soundEngine.isSfxEnabled();
+  const ctx = sfxOn ? getAudioContext() : null;
 
   if (companionId === 'comp-owl') {
     if (ctx) {
@@ -106,6 +108,8 @@ export function playIdleNudge(companionId: string, nudgeCount: number): string {
 
   // No companion — character calls out gently!
   const phrase = SOLO_PHRASES[nudgeCount % SOLO_PHRASES.length];
-  speakText(phrase, 0.96);
+  if (sfxOn) {
+    speakText(phrase, 0.96);
+  }
   return phrase;
 }

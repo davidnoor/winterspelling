@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { LESSONS_PER_LEVEL, getLessonWords, getWordKey } from '../data/themes';
 import { PlayerState, ThemePack } from '../types/game';
+import { soundEngine } from '../utils/soundEngine';
 import { CharacterAvatar } from './CharacterAvatar';
 import { LevelMapArt } from './LevelMapArt';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -115,6 +116,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
   const handleCircleClick = (index: number) => {
     const status = lessonStatuses[index];
     if (!status.unlocked) {
+      soundEngine.playLocked();
       setLockedToast(`Finish Lesson ${index} first to unlock Lesson ${index + 1}! ✨`);
       window.setTimeout(() => setLockedToast(null), 2200);
       return;
@@ -125,6 +127,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
       onStartLesson(index);
     } else {
       // Move character along the path with a joyful hop!
+      soundEngine.playHop();
       setIsHopping(true);
       setCurrentCircle(index);
       window.setTimeout(() => setIsHopping(false), 500);

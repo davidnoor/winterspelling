@@ -10,6 +10,7 @@ import {
   SKIN_TONES,
 } from '../data/character';
 import { CharacterConfig, PlayerState, UnlockableOption } from '../types/game';
+import { soundEngine } from '../utils/soundEngine';
 import { CharacterAvatar } from './CharacterAvatar';
 import { CompanionSprite } from './CompanionSprite';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -57,18 +58,21 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({
   const handleSelectOption = (option: UnlockableOption) => {
     const isUnlocked = option.cost === 0 || player.unlockedItems.includes(option.id);
     if (isUnlocked) {
+      soundEngine.playTap();
       onUpdateCharacter({ ...player.character, [activeCategory]: option.id });
       setNotice(null);
       return;
     }
 
     if (player.stars < option.cost) {
+      soundEngine.playLocked();
       setNotice(`You need ${option.cost - player.stars} more ⭐ to unlock ${option.label}!`);
       return;
     }
 
     const ok = onUnlockItem(option.id, option.cost);
     if (ok) {
+      soundEngine.playUnlock();
       onUpdateCharacter({ ...player.character, [activeCategory]: option.id });
       setMood('cheer');
       setNotice(`Unlocked ${option.label}! 🎉`);

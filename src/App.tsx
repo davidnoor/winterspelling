@@ -1,5 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import React, { useEffect, useRef, useState } from 'react';
+import { AudioControls } from './components/AudioControls';
 import { AuthModal, SyncStatus } from './components/AuthModal';
 import { CharacterStudio } from './components/CharacterStudio';
 import { FullscreenToggle } from './components/FullscreenToggle';
@@ -23,6 +24,7 @@ import {
   ThemePack,
   WordEntry,
 } from './types/game';
+import { MusicTrackId, soundEngine } from './utils/soundEngine';
 
 type Screen =
   | { type: 'home' }
@@ -90,6 +92,13 @@ export const App: React.FC = () => {
   }, []);
 
   const navigateTo = (nextScreen: Screen) => {
+    if (nextScreen.type === 'level') {
+      soundEngine.playEnterWorld();
+    } else if (nextScreen.type === 'play' || nextScreen.type === 'play-custom') {
+      soundEngine.playStartLesson();
+    } else {
+      soundEngine.playTap();
+    }
     const nextDepth = historyDepthRef.current + 1;
     historyDepthRef.current = nextDepth;
     window.history.pushState({ appScreen: nextScreen, authModal: false, depth: nextDepth }, '');
@@ -98,6 +107,7 @@ export const App: React.FC = () => {
   };
 
   const navigateBack = (fallbackScreen: Screen, focusLessonOnLevel?: number) => {
+    soundEngine.playTap();
     if (typeof focusLessonOnLevel === 'number') {
       pendingFocusLessonRef.current = focusLessonOnLevel;
     }
@@ -128,6 +138,17 @@ export const App: React.FC = () => {
   useEffect(() => {
     stateStore.save(player);
   }, [player]);
+
+  // Switch procedural background music track based on current screen/world
+  useEffect(() => {
+    if (screen.type === 'level' || screen.type === 'play') {
+      soundEngine.setTrack(screen.themeId as MusicTrackId);
+    } else if (screen.type === 'vocab' || screen.type === 'play-custom') {
+      soundEngine.setTrack('custom');
+    } else {
+      soundEngine.setTrack('home');
+    }
+  }, [screen]);
 
   // Listen to Supabase Auth session changes
   useEffect(() => {
@@ -396,6 +417,7 @@ export const App: React.FC = () => {
   return (
     <>
       {content}
+      <AudioControls />
       <FullscreenToggle />
       {authModalOpen && (
         <AuthModal
