@@ -66,13 +66,14 @@ export const LevelMap: React.FC<LevelMapProps> = ({
   onStartLesson,
   onBack,
 }) => {
-  // Compute stars (0-3) and unlock state for each of the 10 lessons
+  // Compute stars (0-3) and unlock state for each of the 10 lessons at the player's current grade
   const lessonStatuses = useMemo(() => {
+    const grade = player.gradeLevel;
     const statuses: { stars: number; unlocked: boolean; completed: boolean }[] = [];
     for (let i = 0; i < LESSONS_PER_LEVEL; i++) {
-      const words = getLessonWords(theme, i);
+      const words = getLessonWords(theme, i, grade);
       const stages = words.map(
-        (w) => player.wordProgress[getWordKey(theme.id, w.word)]?.stage ?? 0,
+        (w) => player.wordProgress[getWordKey(theme.id, w.word, grade)]?.stage ?? 0,
       );
       const minStage = stages.length > 0 ? Math.min(...stages) : 0;
       const stars = minStage >= 4 ? 3 : minStage >= 2 ? 2 : minStage >= 1 ? 1 : 0;
@@ -85,7 +86,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
       });
     }
     return statuses;
-  }, [theme, player.wordProgress]);
+  }, [theme, player.wordProgress, player.gradeLevel]);
 
   // Default character position: explicit initialLessonIndex, or furthest unlocked lesson
   const defaultLesson = useMemo(() => {
@@ -109,7 +110,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
 
   const pathD = useMemo(() => buildSmoothPath(NODE_POINTS), []);
   const activePoint = NODE_POINTS[currentCircle] ?? NODE_POINTS[0];
-  const activeLessonWords = getLessonWords(theme, currentCircle);
+  const activeLessonWords = getLessonWords(theme, currentCircle, player.gradeLevel);
   const activeStatus = lessonStatuses[currentCircle];
   const completedCount = lessonStatuses.filter((s) => s.completed).length;
 
@@ -143,7 +144,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
             ← All Worlds
           </button>
           <div className="game-theme-title">
-            <span>{theme.icon}</span> {theme.name}
+            <span>{theme.icon}</span> {theme.name} · Grade {player.gradeLevel}
           </div>
           <div className="top-bar-right">
             <span className="stat-pill">🗺️ {completedCount}/10 Lessons</span>

@@ -153,6 +153,33 @@ button {
   box-shadow: 0 2px 0 #115e59;
 }
 
+.btn-placement {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #92400e, 0 10px 20px rgba(180, 83, 9, 0.25);
+}
+
+.btn-placement:hover {
+  filter: brightness(1.06);
+}
+
+.btn-placement:active:not(:disabled) {
+  box-shadow: 0 2px 0 #92400e;
+}
+
+.grade-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 2px solid #c4b5fd;
+}
+
 .btn-secondary {
   background: rgba(255, 255, 255, 0.94);
   color: #334155;
@@ -1928,6 +1955,163 @@ button {
 
 .fullscreen-fab:active {
   transform: translateY(1px);
+}
+
+/* Placement Test & Grade Level Selector */
+.placement-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .placement-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.placement-hero-card {
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.placement-hero-card h2 {
+  margin: 0;
+  color: #312e81;
+  font-size: 1.5rem;
+}
+
+.placement-desc {
+  margin: 0;
+  color: #475569;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.placement-current-badge {
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 2px solid #c4b5fd;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.placement-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.placement-manual-card,
+.placement-history-card {
+  padding: 22px 24px;
+}
+
+.placement-manual-card h3,
+.placement-history-card h3 {
+  margin: 0 0 8px;
+  color: #312e81;
+}
+
+.placement-small {
+  margin: 0 0 14px;
+  color: #475569;
+  font-size: 0.92rem;
+}
+
+.grade-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.grade-card-btn {
+  background: #f8fafc;
+  border: 2.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.grade-card-btn:hover {
+  transform: translateY(-2px);
+  border-color: #a78bfa;
+}
+
+.grade-card-btn.active {
+  background: #f5f3ff;
+  border-color: #7c3aed;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.18);
+}
+
+.grade-card-title {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #312e81;
+}
+
+.grade-card-desc {
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.placement-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.placement-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.history-date {
+  color: #64748b;
+}
+
+.history-grade {
+  color: #5b21b6;
+  background: #ede9fe;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.history-score {
+  color: #047857;
+}
+
+.ans-right {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.ans-miss {
+  background: #fef3c7;
+  border-color: #fde68a;
+  color: #92400e;
 }
 
 @media (max-width: 540px) {

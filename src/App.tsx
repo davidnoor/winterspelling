@@ -5,6 +5,7 @@ import { AuthModal, SyncStatus } from './components/AuthModal';
 import { CharacterStudio } from './components/CharacterStudio';
 import { FullscreenToggle } from './components/FullscreenToggle';
 import { LevelMap } from './components/LevelMap';
+import { PlacementTest } from './components/PlacementTest';
 import { SpellingGame } from './components/SpellingGame';
 import { ThemeMap } from './components/ThemeMap';
 import { VocabStudio } from './components/VocabStudio';
@@ -19,7 +20,9 @@ import {
 import {
   CharacterConfig,
   DifficultyMode,
+  GradeLevel,
   MasteryStage,
+  PlacementRecord,
   PlayerState,
   ThemePack,
   WordEntry,
@@ -30,6 +33,7 @@ type Screen =
   | { type: 'home' }
   | { type: 'studio' }
   | { type: 'vocab' }
+  | { type: 'placement' }
   | { type: 'play-custom' }
   | { type: 'level'; themeId: string; focusLesson?: number }
   | { type: 'play'; themeId: string; lessonIndex: number };
@@ -263,8 +267,8 @@ export const App: React.FC = () => {
     starsEarned: number,
     newStreak: number,
   ) => {
-    const key = getWordKey(themeId, word);
     setPlayer((prev) => {
+      const key = getWordKey(themeId, word, prev.gradeLevel);
       const existing = prev.wordProgress[key] ?? {
         stage: 0 as MasteryStage,
         attempts: 0,
@@ -288,6 +292,27 @@ export const App: React.FC = () => {
         },
       };
     });
+  };
+
+  const handleCompletePlacement = (
+    grade: GradeLevel,
+    record: PlacementRecord,
+    bonusStars: number,
+  ) => {
+    setPlayer((prev) => ({
+      ...prev,
+      gradeLevel: grade,
+      stars: prev.stars + bonusStars,
+      placementHistory: [...prev.placementHistory, record],
+    }));
+    navigateBack({ type: 'home' });
+  };
+
+  const handleSelectGradeManually = (grade: GradeLevel) => {
+    setPlayer((prev) => ({
+      ...prev,
+      gradeLevel: grade,
+    }));
   };
 
   const handleAddCustomWord = (entry: WordEntry) => {
@@ -326,6 +351,15 @@ export const App: React.FC = () => {
         player={player}
         onUpdateCharacter={handleUpdateCharacter}
         onUnlockItem={handleUnlockItem}
+        onBack={() => navigateBack({ type: 'home' })}
+      />
+    );
+  } else if (screen.type === 'placement') {
+    content = (
+      <PlacementTest
+        player={player}
+        onCompletePlacement={handleCompletePlacement}
+        onSelectGradeManually={handleSelectGradeManually}
         onBack={() => navigateBack({ type: 'home' })}
       />
     );
@@ -408,6 +442,7 @@ export const App: React.FC = () => {
         onSelectTheme={(theme) => navigateTo({ type: 'level', themeId: theme.id })}
         onOpenStudio={() => navigateTo({ type: 'studio' })}
         onOpenVocab={() => navigateTo({ type: 'vocab' })}
+        onOpenPlacement={() => navigateTo({ type: 'placement' })}
         onOpenAuth={openAuthModal}
         onToggleThemeVisibility={handleToggleThemeVisibility}
       />

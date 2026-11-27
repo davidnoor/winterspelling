@@ -32,5 +32,6 @@
   - Light background music/ambience on the home/worlds screen + per-theme background music (with separate music & SFX mute toggles so spoken words stay crystal clear)
   - Celebratory chimes & fanfares when spelling a word right or finishing a lesson
   - Gentle nudge sounds on wrong letters, plus tactile UI sounds for button taps, entering a level, and starting a lesson
+- [x] Add Grade Level adjustment (Grades 1–6, 960 graded words) & adaptive yearly Placement Test with history
 - [ ] Add daily streaks, themed badges, or a trophy room
 - [ ] Add a simple theme editor / toggle screen so themes can be enabled/disabled or created in-app

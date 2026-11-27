@@ -1,7 +1,28 @@
-import { ThemePack, WordEntry } from '../types/game';
+import { GradeLevel, ThemePack, WordEntry } from '../types/game';
+import { COZY_MAGIC_GRADES } from './words/cozyMagic';
+import { CRAFT_BAKERY_GRADES } from './words/craftBakery';
+import { ExtraGradeBanks, toWordEntries } from './words/helpers';
+import { NATURE_PALS_GRADES } from './words/naturePals';
+import { SPACE_QUEST_GRADES } from './words/spaceQuest';
 
 export const WORDS_PER_LESSON = 4;
 export const LESSONS_PER_LEVEL = 10;
+
+const EXTRA_GRADE_BANKS: Record<string, ExtraGradeBanks> = {
+  'cozy-magic': COZY_MAGIC_GRADES,
+  'nature-pals': NATURE_PALS_GRADES,
+  'space-quest': SPACE_QUEST_GRADES,
+  'craft-bakery': CRAFT_BAKERY_GRADES,
+};
+
+export const GRADE_LABELS: Record<GradeLevel, { short: string; desc: string }> = {
+  1: { short: 'Grade 1', desc: 'Short & friendly starter words (3–4 letters)' },
+  2: { short: 'Grade 2', desc: 'Common blends & everyday 5-letter words' },
+  3: { short: 'Grade 3', desc: 'Fun 2-syllable & imaginative words (~age 8)' },
+  4: { short: 'Grade 4', desc: 'Multi-syllable & trickier spelling patterns' },
+  5: { short: 'Grade 5', desc: 'Advanced roots, silent letters & science words' },
+  6: { short: 'Grade 6', desc: 'Spelling-bee level adventurous vocabulary!' },
+};
 
 /**
  * Modular Theme Registry
@@ -285,31 +306,54 @@ export const THEME_PACKS: ThemePack[] = [
   },
 ];
 
-export function getWordKey(themeId: string, word: string): string {
-  return `${themeId}:${word.toLowerCase()}`;
+export function getWordKey(
+  themeId: string,
+  word: string,
+  gradeLevel: GradeLevel = 3,
+): string {
+  // Keep Grade 3 & custom keys backward-compatible with existing saved progress
+  if (gradeLevel === 3 || themeId === 'custom') {
+    return `${themeId}:${word.toLowerCase()}`;
+  }
+  return `${themeId}:g${gradeLevel}:${word.toLowerCase()}`;
 }
 
-export function getLessonWords(theme: ThemePack, lessonIndex: number): WordEntry[] {
+export function getThemeWordsForGrade(theme: ThemePack, gradeLevel: GradeLevel): WordEntry[] {
+  if (gradeLevel === 3) return theme.words;
+  const banks = EXTRA_GRADE_BANKS[theme.id];
+  if (!banks) return theme.words;
+  const raw = banks[gradeLevel];
+  return raw ? toWordEntries(raw) : theme.words;
+}
+
+export function getLessonWords(
+  theme: ThemePack,
+  lessonIndex: number,
+  gradeLevel: GradeLevel = 3,
+): WordEntry[] {
+  const words = getThemeWordsForGrade(theme, gradeLevel);
   const start = lessonIndex * WORDS_PER_LESSON;
-  return theme.words.slice(start, start + WORDS_PER_LESSON);
+  return words.slice(start, start + WORDS_PER_LESSON);
 }
 
 /**
- * Picks review words from earlier lessons in the same theme level.
+ * Picks review words from earlier lessons in the same theme level & grade.
  * Returns empty array for Lesson 1 (lessonIndex === 0).
  */
 export function getReviewWords(
   theme: ThemePack,
   lessonIndex: number,
   count = 2,
+  gradeLevel: GradeLevel = 3,
 ): WordEntry[] {
   if (lessonIndex <= 0) return [];
-  const previousWords = theme.words.slice(0, lessonIndex * WORDS_PER_LESSON);
+  const words = getThemeWordsForGrade(theme, gradeLevel);
+  const previousWords = words.slice(0, lessonIndex * WORDS_PER_LESSON);
   if (previousWords.length === 0) return [];
 
   // Prefer at least 1 word from the immediately preceding lesson, plus 1 from anywhere earlier
   const lastLessonStart = Math.max(0, (lessonIndex - 1) * WORDS_PER_LESSON);
-  const recentPool = theme.words.slice(lastLessonStart, lessonIndex * WORDS_PER_LESSON);
+  const recentPool = words.slice(lastLessonStart, lessonIndex * WORDS_PER_LESSON);
   const picked: WordEntry[] = [];
 
   if (recentPool.length > 0) {

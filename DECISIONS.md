@@ -54,6 +54,11 @@ This file records human-made product and technical decisions for **Winter's Spel
 - **Decision:** Deploy the Vite app on **Vercel** (auto-deploying from GitHub) and use **Supabase** (Postgres + Row-Level Security + Auth) for persistent per-user state.
 - **Auth & Guest Fallback:** Support Email/Password and optional Google Sign-In, while keeping local guest mode as a seamless fallback and automatically migrating existing local progress to the cloud on first sign-in.
 
+### 13. Grade-Level Word Difficulty (Grades 1–6) & Yearly Adaptive Placement Test
+- **Decision:** Support 6 grade levels (Grades 1–6) across every theme world so each themed level dynamically serves 40 grade-appropriate words (10 lessons × 4 words) tailored to Winter's current level.
+- **Placement Test:** Add an encouraging, adaptive 8-word spoken placement test that adjusts difficulty up/down based on answers, recommends a Grade Level (1–6), awards bonus stars, and saves a dated placement history so Winter can re-test each year and see her growth.
+
+
 
 
 

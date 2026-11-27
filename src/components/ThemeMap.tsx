@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import React, { useState } from 'react';
-import { LESSONS_PER_LEVEL, getLessonWords, getWordKey } from '../data/themes';
+import { GRADE_LABELS, LESSONS_PER_LEVEL, getLessonWords, getThemeWordsForGrade, getWordKey } from '../data/themes';
 import { PlayerState, ThemePack } from '../types/game';
 import type { SyncStatus } from './AuthModal';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -14,6 +14,7 @@ interface ThemeMapProps {
   onSelectTheme: (theme: ThemePack) => void;
   onOpenStudio: () => void;
   onOpenVocab: () => void;
+  onOpenPlacement: () => void;
   onOpenAuth: () => void;
   onToggleThemeVisibility: (themeId: string) => void;
 }
@@ -26,6 +27,7 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
   onSelectTheme,
   onOpenStudio,
   onOpenVocab,
+  onOpenPlacement,
   onOpenAuth,
   onToggleThemeVisibility,
 }) => {
@@ -36,19 +38,21 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
     : themes.filter((t) => !player.hiddenThemeIds.includes(t.id));
 
   const getThemeStats = (theme: ThemePack) => {
+    const grade = player.gradeLevel;
+    const gradeWords = getThemeWordsForGrade(theme, grade);
     let completedLessons = 0;
     for (let i = 0; i < LESSONS_PER_LEVEL; i++) {
-      const words = getLessonWords(theme, i);
+      const words = getLessonWords(theme, i, grade);
       const done =
         words.length > 0 &&
-        words.every((w) => (player.wordProgress[getWordKey(theme.id, w.word)]?.stage ?? 0) >= 4);
+        words.every((w) => (player.wordProgress[getWordKey(theme.id, w.word, grade)]?.stage ?? 0) >= 4);
       if (done) completedLessons += 1;
     }
 
     let totalSteps = 0;
-    const maxSteps = theme.words.length * 4;
-    for (const w of theme.words) {
-      totalSteps += player.wordProgress[getWordKey(theme.id, w.word)]?.stage ?? 0;
+    const maxSteps = gradeWords.length * 4;
+    for (const w of gradeWords) {
+      totalSteps += player.wordProgress[getWordKey(theme.id, w.word, grade)]?.stage ?? 0;
     }
 
     return {
@@ -73,6 +77,7 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
             </p>
             <div className="hero-stats">
               <span className="star-pill">⭐ {player.stars} Stars</span>
+              <span className="grade-pill">🎓 {GRADE_LABELS[player.gradeLevel].short}</span>
               <span className="stat-pill">📖 {player.totalWordsSpelled} Words Spelled</span>
               {player.bestStreak > 1 && (
                 <span className="stat-pill">🔥 Best Streak: {player.bestStreak}</span>
@@ -86,6 +91,9 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
           </button>
           <button className="btn btn-vocab" onClick={onOpenVocab}>
             📝 My Word List{player.customWords.length > 0 ? ` (${player.customWords.length})` : ''}
+          </button>
+          <button className="btn btn-placement" onClick={onOpenPlacement}>
+            🎓 Grade {player.gradeLevel} · Placement Test
           </button>
           <div className="hero-sub-actions">
             <button className="btn btn-secondary btn-sm" onClick={onOpenAuth}>

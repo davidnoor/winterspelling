@@ -1,3 +1,12 @@
+export type GradeLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+export interface PlacementRecord {
+  date: string; // ISO date string
+  grade: GradeLevel;
+  correctCount: number;
+  totalQuestions: number;
+}
+
 export type DifficultyMode = 0 | 1 | 2 | 3;
 // 0 = Unscramble (exact letters)
 // 1 = Harder Unscramble (letters + decoys)
@@ -70,9 +79,11 @@ export interface PlayerState {
   stars: number;
   totalWordsSpelled: number;
   bestStreak: number;
+  gradeLevel: GradeLevel;
+  placementHistory: PlacementRecord[];
   character: CharacterConfig;
   unlockedItems: string[];
-  wordProgress: Record<string, WordProgress>; // key: `${themeId}:${word}`
+  wordProgress: Record<string, WordProgress>; // key: `${themeId}:${word}` (grade 3) or `${themeId}:g${grade}:${word}`
   hiddenThemeIds: string[]; // allows hiding themes that aren't fun
   customWords: WordEntry[]; // Winter's own vocabulary list
 }

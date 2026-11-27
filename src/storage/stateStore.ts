@@ -20,6 +20,8 @@ export function createInitialPlayerState(): PlayerState {
     stars: 20, // Welcome bonus so Winter can try unlocking something soon!
     totalWordsSpelled: 0,
     bestStreak: 0,
+    gradeLevel: 3, // Default ~8-year-old level; adjustable via Placement Test
+    placementHistory: [],
     character: { ...DEFAULT_CHARACTER },
     unlockedItems: getFreeItemIds(),
     wordProgress: {},
@@ -34,6 +36,8 @@ export function normalizePlayerState(parsed: Partial<PlayerState> | null | undef
   return {
     ...initial,
     ...parsed,
+    gradeLevel: parsed.gradeLevel ?? initial.gradeLevel,
+    placementHistory: parsed.placementHistory ?? [],
     character: {
       ...initial.character,
       ...(parsed.character ?? {}),

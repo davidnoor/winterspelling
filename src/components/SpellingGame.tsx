@@ -87,9 +87,13 @@ function getModeMeta(mode: DifficultyMode): { label: string; reward: number; des
   };
 }
 
-function buildLessonQueue(theme: ThemePack, lessonIndex: number): LessonStep[] {
-  const lessonWords = getLessonWords(theme, lessonIndex);
-  const reviewWords = getReviewWords(theme, lessonIndex, 2);
+function buildLessonQueue(
+  theme: ThemePack,
+  lessonIndex: number,
+  gradeLevel: PlayerState['gradeLevel'],
+): LessonStep[] {
+  const lessonWords = getLessonWords(theme, lessonIndex, gradeLevel);
+  const reviewWords = getReviewWords(theme, lessonIndex, 2, gradeLevel);
 
   const steps: LessonStep[] = [];
 
@@ -168,11 +172,11 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
       return { sessionWords: pickedWords, queue: steps };
     }
     return {
-      sessionWords: getLessonWords(theme, lessonIndex),
-      queue: buildLessonQueue(theme, lessonIndex),
+      sessionWords: getLessonWords(theme, lessonIndex, player.gradeLevel),
+      queue: buildLessonQueue(theme, lessonIndex, player.gradeLevel),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, lessonIndex, customWords, roundKey]);
+  }, [theme, lessonIndex, player.gradeLevel, customWords, roundKey]);
 
   const [stepIndex, setStepIndex] = useState(0);
   const [lessonComplete, setLessonComplete] = useState(false);
