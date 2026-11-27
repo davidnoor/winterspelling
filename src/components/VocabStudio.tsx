@@ -8,6 +8,7 @@ import {
   speakWord,
 } from '../utils/speech';
 import { CharacterAvatar } from './CharacterAvatar';
+import { SceneBackdrop } from './SceneBackdrop';
 
 interface VocabStudioProps {
   player: PlayerState;
@@ -131,7 +132,9 @@ export const VocabStudio: React.FC<VocabStudioProps> = ({
   };
 
   return (
-    <div className="studio-container">
+    <div className="page-with-scene">
+      <SceneBackdrop scene="custom" />
+      <div className="studio-container scene-foreground">
       <div className="top-bar">
         <button className="btn btn-secondary" onClick={onBack}>
           ← Back to Worlds
@@ -347,6 +350,7 @@ export const VocabStudio: React.FC<VocabStudioProps> = ({
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

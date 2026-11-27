@@ -2,6 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import React, { useEffect, useRef, useState } from 'react';
 import { AuthModal, SyncStatus } from './components/AuthModal';
 import { CharacterStudio } from './components/CharacterStudio';
+import { FullscreenToggle } from './components/FullscreenToggle';
 import { LevelMap } from './components/LevelMap';
 import { SpellingGame } from './components/SpellingGame';
 import { ThemeMap } from './components/ThemeMap';
@@ -395,6 +396,7 @@ export const App: React.FC = () => {
   return (
     <>
       {content}
+      <FullscreenToggle />
       {authModalOpen && (
         <AuthModal
           user={user}

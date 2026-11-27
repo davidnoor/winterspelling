@@ -3,7 +3,9 @@ import { getLessonWords, getReviewWords } from '../data/themes';
 import { DifficultyMode, PlayerState, ThemePack, WordEntry } from '../types/game';
 import { playIdleNudge } from '../utils/companionSounds';
 import { isSpeechSupported, speakSentence, speakWord } from '../utils/speech';
+import { CelebrationBurst } from './CelebrationBurst';
 import { CharacterAvatar } from './CharacterAvatar';
+import { SceneBackdrop } from './SceneBackdrop';
 
 interface SpellingGameProps {
   theme: ThemePack;
@@ -556,14 +558,11 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
   if (lessonComplete) {
     const nextCircle = Math.min(9, lessonIndex + 1);
     return (
-      <div
-        className="game-page"
-        style={{
-          background: `linear-gradient(150deg, ${theme.palette.bgFrom}, ${theme.palette.bgTo})`,
-        }}
-      >
-        <div className="game-inner">
-          <div className="card lesson-complete-card">
+      <div className="game-page page-with-scene">
+        <SceneBackdrop scene={theme.id} />
+        <div className="game-inner scene-foreground">
+          <div className="card lesson-complete-card" style={{ position: 'relative', overflow: 'hidden' }}>
+            <CelebrationBurst active big />
             <CharacterAvatar character={player.character} size={148} mood="cheer" />
             <h1>{isCustomMode ? 'Word Practice Complete! 🎉' : `Lesson ${lessonIndex + 1} Mastered! 🎉`}</h1>
             <p className="complete-subtitle">
@@ -598,13 +597,9 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
   }
 
   return (
-    <div
-      className="game-page"
-      style={{
-        background: `linear-gradient(150deg, ${theme.palette.bgFrom}, ${theme.palette.bgTo})`,
-      }}
-    >
-      <div className="game-inner">
+    <div className="game-page page-with-scene">
+      <SceneBackdrop scene={theme.id} />
+      <div className="game-inner scene-foreground">
         <div className="top-bar">
           <button className="btn btn-secondary" onClick={onBackToMap}>
             {backLabel ?? '← Level Map'}
@@ -626,7 +621,8 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
           />
         </div>
 
-        <div className="card game-card">
+        <div className="card game-card" style={{ position: 'relative', overflow: 'hidden' }}>
+          <CelebrationBurst active={status === 'success'} />
           <div className="game-header-row">
             <div className="game-avatar-stage">
               {idleBubble && (

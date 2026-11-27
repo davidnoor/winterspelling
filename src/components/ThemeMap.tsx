@@ -4,6 +4,7 @@ import { LESSONS_PER_LEVEL, getLessonWords, getWordKey } from '../data/themes';
 import { PlayerState, ThemePack } from '../types/game';
 import type { SyncStatus } from './AuthModal';
 import { CharacterAvatar } from './CharacterAvatar';
+import { SceneBackdrop } from './SceneBackdrop';
 
 interface ThemeMapProps {
   themes: ThemePack[];
@@ -57,8 +58,10 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
   };
 
   return (
-    <div className="home-container">
-      <header className="hero-banner card">
+    <div className="page-with-scene">
+      <SceneBackdrop scene="home" />
+      <div className="home-container scene-foreground">
+        <header className="hero-banner card">
         <div className="hero-left">
           <CharacterAvatar character={player.character} size={112} mood="happy" />
           <div>
@@ -118,54 +121,58 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
               key={theme.id}
               className={`theme-card ${isHidden ? 'theme-hidden' : ''}`}
               style={{
-                background: `linear-gradient(135deg, ${theme.palette.bgFrom}, ${theme.palette.bgTo})`,
                 borderColor: theme.palette.accent,
               }}
             >
-              <div className="theme-card-top">
-                <span className="theme-icon">{theme.icon}</span>
-                <span
-                  className="theme-badge"
-                  style={{
-                    backgroundColor: theme.palette.badgeBg,
-                    color: theme.palette.accentDark,
-                  }}
-                >
-                  {stats.completedLessons}/{LESSONS_PER_LEVEL} Lessons
-                </span>
+              <div className="theme-postcard">
+                <SceneBackdrop scene={theme.id} compact />
+                <div className="theme-postcard-overlay">
+                  <span className="theme-icon">{theme.icon}</span>
+                  <span
+                    className="theme-badge"
+                    style={{
+                      backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                      color: theme.palette.accentDark,
+                    }}
+                  >
+                    {stats.completedLessons}/{LESSONS_PER_LEVEL} Lessons
+                  </span>
+                </div>
               </div>
 
-              <h3 className="theme-name">{theme.name}</h3>
-              <p className="theme-subtitle">{theme.subtitle}</p>
+              <div className="theme-card-body">
+                <h3 className="theme-name">{theme.name}</h3>
+                <p className="theme-subtitle">{theme.subtitle}</p>
 
-              <div className="progress-track">
-                <div
-                  className="progress-fill"
-                  style={{
-                    width: `${stats.percent}%`,
-                    backgroundColor: theme.palette.accent,
-                  }}
-                />
-              </div>
+                <div className="progress-track">
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${stats.percent}%`,
+                      backgroundColor: theme.palette.accent,
+                    }}
+                  />
+                </div>
 
-              <div className="theme-card-actions">
-                {!isHidden && (
-                  <button
-                    className="btn btn-theme"
-                    style={{ backgroundColor: theme.palette.accent }}
-                    onClick={() => onSelectTheme(theme)}
-                  >
-                    Open Level Map →
-                  </button>
-                )}
-                {manageMode && (
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => onToggleThemeVisibility(theme.id)}
-                  >
-                    {isHidden ? 'Show World' : 'Hide World'}
-                  </button>
-                )}
+                <div className="theme-card-actions">
+                  {!isHidden && (
+                    <button
+                      className="btn btn-theme"
+                      style={{ backgroundColor: theme.palette.accent }}
+                      onClick={() => onSelectTheme(theme)}
+                    >
+                      Open Level Map →
+                    </button>
+                  )}
+                  {manageMode && (
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => onToggleThemeVisibility(theme.id)}
+                    >
+                      {isHidden ? 'Show World' : 'Hide World'}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           );
@@ -177,6 +184,7 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
           <p>All worlds are currently hidden! Click "Manage Worlds" to bring them back.</p>
         </div>
       )}
+      </div>
     </div>
   );
 };

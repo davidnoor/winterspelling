@@ -19,7 +19,18 @@
 ## Up Next (Let's Explore Together!)
 - [x] Add custom word lists module ("My Word List") with shuffled random practice & star rewards
 - [x] Add Vercel + Supabase persistent backend, Email/Google auth, and local-to-cloud progress migration
+- [x] Magical visual & animation revamp — transform from edutainment UI into a whimsical, storybook-animated game world:
+  - Illustrated, layered scenic backdrops per theme (e.g., twinkling castles & clouds, glowing forest & fireflies, drifting planets & nebulae, pastel bakery wonderland) with subtle ambient motion
+  - Expressive character & companion animations (idle breathing/blinking, walking/hopping along the curvy path, joyful celebration jumps)
+  - Particle effects (sparkles, confetti, floating stars) on correct words and lesson completions, plus tactile game-like HUD & whimsical typography
+- [ ] Add fun minigames that Winter can spend earned Stars/points to play (arcade / reward break!)
+- [ ] Add adjustable character body shape in Character Studio
+- [ ] Auto-generate matching emoji (and optional example sentence + spelling hint) for newly added custom words using a Vercel Serverless Function + AI API (e.g. Gemini)
+- [x] Add full-screen / immersive mode (Fullscreen toggle + PWA standalone app manifest for iPad/phone) so it feels more like a video game
 - [ ] Playtest with Winter and tune word difficulty, speech rate/voice selection, and favorite themes
-- [ ] Add sound effects (chimes, sparkles, gentle boops) with a mute toggle
+- [ ] Richer audio design (original, playful game feel):
+  - Light background music/ambience on the home/worlds screen + per-theme background music (with separate music & SFX mute toggles so spoken words stay crystal clear)
+  - Celebratory chimes & fanfares when spelling a word right or finishing a lesson
+  - Gentle nudge sounds on wrong letters, plus tactile UI sounds for button taps, entering a level, and starting a lesson
 - [ ] Add daily streaks, themed badges, or a trophy room
 - [ ] Add a simple theme editor / toggle screen so themes can be enabled/disabled or created in-app

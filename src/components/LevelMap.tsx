@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { LESSONS_PER_LEVEL, getLessonWords, getWordKey } from '../data/themes';
 import { PlayerState, ThemePack } from '../types/game';
 import { CharacterAvatar } from './CharacterAvatar';
+import { LevelMapArt } from './LevelMapArt';
+import { SceneBackdrop } from './SceneBackdrop';
 
 interface LevelMapProps {
   theme: ThemePack;
@@ -101,6 +103,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
   }, [initialLessonIndex, lessonStatuses]);
 
   const [currentCircle, setCurrentCircle] = useState<number>(defaultLesson);
+  const [isHopping, setIsHopping] = useState(false);
   const [lockedToast, setLockedToast] = useState<string | null>(null);
 
   const pathD = useMemo(() => buildSmoothPath(NODE_POINTS), []);
@@ -121,19 +124,17 @@ export const LevelMap: React.FC<LevelMapProps> = ({
       // Character is already standing on this circle -> start the lesson!
       onStartLesson(index);
     } else {
-      // Move character along the path to this circle
+      // Move character along the path with a joyful hop!
+      setIsHopping(true);
       setCurrentCircle(index);
+      window.setTimeout(() => setIsHopping(false), 500);
     }
   };
 
   return (
-    <div
-      className="level-map-page"
-      style={{
-        background: `linear-gradient(150deg, ${theme.palette.bgFrom}, ${theme.palette.bgTo})`,
-      }}
-    >
-      <div className="level-map-inner">
+    <div className="level-map-page page-with-scene">
+      <SceneBackdrop scene={theme.id} />
+      <div className="level-map-inner scene-foreground">
         <div className="top-bar">
           <button className="btn btn-secondary" onClick={onBack}>
             ← All Worlds
@@ -160,6 +161,9 @@ export const LevelMap: React.FC<LevelMapProps> = ({
               className="map-canvas"
               style={{ width: MAP_WIDTH, height: MAP_HEIGHT }}
             >
+              {/* Illustrated themed landscape artwork right behind the curvy trail */}
+              <LevelMapArt themeId={theme.id} />
+
               {/* Curvy left-to-right SVG path */}
               <svg
                 className="map-svg"
@@ -267,7 +271,12 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                 >
                   Play Lesson {currentCircle + 1}!
                 </span>
-                <CharacterAvatar character={player.character} size={108} mood="happy" />
+                <CharacterAvatar
+                  character={player.character}
+                  size={108}
+                  mood="happy"
+                  hopping={isHopping}
+                />
               </button>
             </div>
           </div>

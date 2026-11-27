@@ -12,6 +12,7 @@ interface CharacterAvatarProps {
   character: CharacterConfig;
   size?: number;
   mood?: 'happy' | 'cheer' | 'thinking';
+  hopping?: boolean;
 }
 
 function findColor(list: { id: string; color?: string }[], id: string, fallback: string): string {
@@ -26,6 +27,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
   character,
   size = 130,
   mood = 'happy',
+  hopping = false,
 }) => {
   const skin = findColor(SKIN_TONES, character.skinTone, '#FCD5B5');
   const eyeColor = findColor(EYE_COLORS, character.eyeColor, '#5C3A21');
@@ -42,7 +44,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
 
   return (
     <div
-      className={`figure-wrapper ${mood === 'cheer' ? 'avatar-cheer' : ''}`}
+      className={`figure-wrapper figure-idle ${mood === 'cheer' ? 'avatar-cheer' : ''} ${hopping ? 'figure-hopping' : ''}`}
       style={{
         width,
         height,
@@ -257,7 +259,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
             <path d="M77 62 Q82 55 87 62" fill="none" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
           </>
         ) : (
-          <>
+          <g className="character-eyes-blink">
             {/* Eye whites */}
             <circle cx="58" cy="62" r="5.4" fill="#FFFFFF" />
             <circle cx="82" cy="62" r="5.4" fill="#FFFFFF" />
@@ -270,7 +272,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
             {/* Sparkle highlights */}
             <circle cx="59.6" cy="60.4" r="1.4" fill="#FFFFFF" />
             <circle cx="83.6" cy="60.4" r="1.4" fill="#FFFFFF" />
-          </>
+          </g>
         )}
 
         {/* Mouth */}

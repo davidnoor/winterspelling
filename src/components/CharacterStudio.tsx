@@ -12,6 +12,7 @@ import {
 import { CharacterConfig, PlayerState, UnlockableOption } from '../types/game';
 import { CharacterAvatar } from './CharacterAvatar';
 import { CompanionSprite } from './CompanionSprite';
+import { SceneBackdrop } from './SceneBackdrop';
 
 interface CharacterStudioProps {
   player: PlayerState;
@@ -101,7 +102,9 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({
   };
 
   return (
-    <div className="studio-container">
+    <div className="page-with-scene">
+      <SceneBackdrop scene="home" />
+      <div className="studio-container scene-foreground">
       <div className="top-bar">
         <button className="btn btn-secondary" onClick={onBack}>
           ← Back to Worlds
@@ -168,6 +171,7 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({
             })}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
