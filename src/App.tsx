@@ -58,6 +58,70 @@ export const App: React.FC = () => {
 
   // Prevents overwriting cloud state with stale local state before initial cloud load finishes
   const cloudReadyForUserRef = useRef<string | null>(null);
+  const historyDepthRef = useRef(0);
+  const pendingFocusLessonRef = useRef<number | null>(null);
+
+  // Sync in-app navigation with browser History API so Back button & mobile back swipe work naturally
+  useEffect(() => {
+    window.history.replaceState(
+      { appScreen: { type: 'home' } as Screen, authModal: false, depth: 0 },
+      '',
+    );
+
+    const handlePopState = (event: PopStateEvent) => {
+      const st = event.state as
+        | { appScreen?: Screen; authModal?: boolean; depth?: number }
+        | null;
+      const nextDepth = typeof st?.depth === 'number' ? st.depth : 0;
+      historyDepthRef.current = nextDepth;
+      setAuthModalOpen(Boolean(st?.authModal));
+
+      let nextScreen: Screen = st?.appScreen ?? { type: 'home' };
+      if (nextScreen.type === 'level' && pendingFocusLessonRef.current !== null) {
+        nextScreen = { ...nextScreen, focusLesson: pendingFocusLessonRef.current };
+        pendingFocusLessonRef.current = null;
+      }
+      setScreen(nextScreen);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateTo = (nextScreen: Screen) => {
+    const nextDepth = historyDepthRef.current + 1;
+    historyDepthRef.current = nextDepth;
+    window.history.pushState({ appScreen: nextScreen, authModal: false, depth: nextDepth }, '');
+    setAuthModalOpen(false);
+    setScreen(nextScreen);
+  };
+
+  const navigateBack = (fallbackScreen: Screen, focusLessonOnLevel?: number) => {
+    if (typeof focusLessonOnLevel === 'number') {
+      pendingFocusLessonRef.current = focusLessonOnLevel;
+    }
+    if (historyDepthRef.current > 0) {
+      window.history.back();
+    } else {
+      pendingFocusLessonRef.current = null;
+      setScreen(fallbackScreen);
+    }
+  };
+
+  const openAuthModal = () => {
+    const nextDepth = historyDepthRef.current + 1;
+    historyDepthRef.current = nextDepth;
+    window.history.pushState({ appScreen: screen, authModal: true, depth: nextDepth }, '');
+    setAuthModalOpen(true);
+  };
+
+  const closeAuthModal = () => {
+    if (authModalOpen && historyDepthRef.current > 0) {
+      window.history.back();
+    } else {
+      setAuthModalOpen(false);
+    }
+  };
 
   // Always mirror state locally for instant loads and offline resilience
   useEffect(() => {
@@ -144,6 +208,9 @@ export const App: React.FC = () => {
     setSyncStatus('guest');
     // Start a clean guest state on sign-out so a different sibling doesn't inherit the previous account's state
     setPlayer(createInitialPlayerState());
+    historyDepthRef.current = 0;
+    window.history.replaceState({ appScreen: { type: 'home' }, authModal: false, depth: 0 }, '');
+    setAuthModalOpen(false);
     setScreen({ type: 'home' });
   };
 
@@ -237,7 +304,7 @@ export const App: React.FC = () => {
         player={player}
         onUpdateCharacter={handleUpdateCharacter}
         onUnlockItem={handleUnlockItem}
-        onBack={() => setScreen({ type: 'home' })}
+        onBack={() => navigateBack({ type: 'home' })}
       />
     );
   } else if (screen.type === 'vocab') {
@@ -246,13 +313,13 @@ export const App: React.FC = () => {
         player={player}
         onAddWord={handleAddCustomWord}
         onRemoveWord={handleRemoveCustomWord}
-        onStartPractice={() => setScreen({ type: 'play-custom' })}
-        onBack={() => setScreen({ type: 'home' })}
+        onStartPractice={() => navigateTo({ type: 'play-custom' })}
+        onBack={() => navigateBack({ type: 'home' })}
       />
     );
   } else if (screen.type === 'play-custom') {
     if (player.customWords.length === 0) {
-      setScreen({ type: 'vocab' });
+      navigateBack({ type: 'vocab' });
     } else {
       content = (
         <SpellingGame
@@ -263,8 +330,8 @@ export const App: React.FC = () => {
           titleOverride="My Word List"
           backLabel="← My Word List"
           onWordSuccess={handleWordSuccess}
-          onFinishLesson={() => setScreen({ type: 'vocab' })}
-          onBackToMap={() => setScreen({ type: 'vocab' })}
+          onFinishLesson={() => navigateBack({ type: 'vocab' })}
+          onBackToMap={() => navigateBack({ type: 'vocab' })}
         />
       );
     }
@@ -277,9 +344,9 @@ export const App: React.FC = () => {
           player={player}
           initialLessonIndex={screen.focusLesson}
           onStartLesson={(lessonIndex) =>
-            setScreen({ type: 'play', themeId: activeTheme.id, lessonIndex })
+            navigateTo({ type: 'play', themeId: activeTheme.id, lessonIndex })
           }
-          onBack={() => setScreen({ type: 'home' })}
+          onBack={() => navigateBack({ type: 'home' })}
         />
       );
     }
@@ -293,10 +360,16 @@ export const App: React.FC = () => {
           player={player}
           onWordSuccess={handleWordSuccess}
           onFinishLesson={(nextLessonIndex) =>
-            setScreen({ type: 'level', themeId: activeTheme.id, focusLesson: nextLessonIndex })
+            navigateBack(
+              { type: 'level', themeId: activeTheme.id, focusLesson: nextLessonIndex },
+              nextLessonIndex,
+            )
           }
           onBackToMap={() =>
-            setScreen({ type: 'level', themeId: activeTheme.id, focusLesson: screen.lessonIndex })
+            navigateBack(
+              { type: 'level', themeId: activeTheme.id, focusLesson: screen.lessonIndex },
+              screen.lessonIndex,
+            )
           }
         />
       );
@@ -310,10 +383,10 @@ export const App: React.FC = () => {
         player={player}
         user={user}
         syncStatus={syncStatus}
-        onSelectTheme={(theme) => setScreen({ type: 'level', themeId: theme.id })}
-        onOpenStudio={() => setScreen({ type: 'studio' })}
-        onOpenVocab={() => setScreen({ type: 'vocab' })}
-        onOpenAuth={() => setAuthModalOpen(true)}
+        onSelectTheme={(theme) => navigateTo({ type: 'level', themeId: theme.id })}
+        onOpenStudio={() => navigateTo({ type: 'studio' })}
+        onOpenVocab={() => navigateTo({ type: 'vocab' })}
+        onOpenAuth={openAuthModal}
         onToggleThemeVisibility={handleToggleThemeVisibility}
       />
     );
@@ -326,7 +399,7 @@ export const App: React.FC = () => {
         <AuthModal
           user={user}
           syncStatus={syncStatus}
-          onClose={() => setAuthModalOpen(false)}
+          onClose={closeAuthModal}
           onSignOut={handleSignOut}
         />
       )}
