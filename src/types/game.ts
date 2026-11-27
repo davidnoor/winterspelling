@@ -74,4 +74,5 @@ export interface PlayerState {
   unlockedItems: string[];
   wordProgress: Record<string, WordProgress>; // key: `${themeId}:${word}`
   hiddenThemeIds: string[]; // allows hiding themes that aren't fun
+  customWords: WordEntry[]; // Winter's own vocabulary list
 }

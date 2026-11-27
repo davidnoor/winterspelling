@@ -23,6 +23,7 @@ export function createInitialPlayerState(): PlayerState {
     unlockedItems: getFreeItemIds(),
     wordProgress: {},
     hiddenThemeIds: [],
+    customWords: [],
   };
 }
 
@@ -45,6 +46,7 @@ class LocalStorageStateStore implements StateStore {
         ),
         wordProgress: parsed.wordProgress ?? {},
         hiddenThemeIds: parsed.hiddenThemeIds ?? [],
+        customWords: parsed.customWords ?? [],
       };
     } catch {
       return createInitialPlayerState();

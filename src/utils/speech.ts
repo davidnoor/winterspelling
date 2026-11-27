@@ -61,3 +61,144 @@ export function speakWord(word: string): void {
 export function speakSentence(sentence: string, onEnd?: () => void): void {
   speakText(sentence, 0.92, onEnd);
 }
+
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike {
+  length: number;
+  [index: number]: SpeechRecognitionAlternativeLike;
+}
+
+interface SpeechRecognitionEventLike {
+  results: {
+    length: number;
+    [index: number]: SpeechRecognitionResultLike;
+  };
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
+
+export function isSpeechRecognitionSupported(): boolean {
+  return getSpeechRecognitionCtor() !== null;
+}
+
+/**
+ * Listens for a spoken English word via the browser's Web Speech Recognition API.
+ * Returns a cancel function. Calls onCandidates with clean lowercase word candidates.
+ */
+export function listenForSpokenWord(callbacks: {
+  onCandidates: (candidates: string[]) => void;
+  onError: (message: string) => void;
+  onEnd: () => void;
+}): () => void {
+  const Ctor = getSpeechRecognitionCtor();
+  if (!Ctor) {
+    callbacks.onError('Voice input is not supported in this browser.');
+    callbacks.onEnd();
+    return () => {};
+  }
+
+  const recognition = new Ctor();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 4;
+
+  let finished = false;
+  const finish = () => {
+    if (!finished) {
+      finished = true;
+      callbacks.onEnd();
+    }
+  };
+
+  recognition.onresult = (event) => {
+    const candidates: string[] = [];
+    const seen = new Set<string>();
+
+    for (let i = 0; i < event.results.length; i++) {
+      const result = event.results[i];
+      for (let j = 0; j < result.length; j++) {
+        const transcript = result[j]?.transcript ?? '';
+        // Extract alphabetic tokens (prefer the full single word, or individual words if a short phrase)
+        const tokens = transcript
+          .toLowerCase()
+          .replace(/[^a-z\s]/g, ' ')
+          .split(/\s+/)
+          .filter((t) => t.length >= 2 && t.length <= 20);
+
+        for (const token of tokens) {
+          if (!seen.has(token)) {
+            seen.add(token);
+            candidates.push(token);
+          }
+        }
+      }
+    }
+
+    if (candidates.length > 0) {
+      callbacks.onCandidates(candidates.slice(0, 4));
+    } else {
+      callbacks.onError("I didn't catch a word — try saying it clearly!");
+    }
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+      callbacks.onError('Please allow microphone access in your browser to say words.');
+    } else if (event.error === 'no-speech') {
+      callbacks.onError("I didn't hear anything — tap the mic and try again!");
+    } else if (event.error !== 'aborted') {
+      callbacks.onError('Could not hear that clearly — please try again!');
+    }
+    finish();
+  };
+
+  recognition.onend = () => {
+    finish();
+  };
+
+  try {
+    recognition.start();
+  } catch {
+    callbacks.onError('Could not start the microphone — please try again.');
+    finish();
+  }
+
+  return () => {
+    try {
+      recognition.abort();
+    } catch {
+      // ignore
+    }
+    finish();
+  };
+}

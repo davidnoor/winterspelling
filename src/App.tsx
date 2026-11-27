@@ -3,15 +3,43 @@ import { CharacterStudio } from './components/CharacterStudio';
 import { LevelMap } from './components/LevelMap';
 import { SpellingGame } from './components/SpellingGame';
 import { ThemeMap } from './components/ThemeMap';
+import { VocabStudio } from './components/VocabStudio';
 import { THEME_PACKS, getWordKey } from './data/themes';
 import { stateStore } from './storage/stateStore';
-import { CharacterConfig, DifficultyMode, MasteryStage, PlayerState, ThemePack } from './types/game';
+import {
+  CharacterConfig,
+  DifficultyMode,
+  MasteryStage,
+  PlayerState,
+  ThemePack,
+  WordEntry,
+} from './types/game';
 
 type Screen =
   | { type: 'home' }
   | { type: 'studio' }
+  | { type: 'vocab' }
+  | { type: 'play-custom' }
   | { type: 'level'; themeId: string; focusLesson?: number }
   | { type: 'play'; themeId: string; lessonIndex: number };
+
+const CUSTOM_WORD_THEME: ThemePack = {
+  id: 'custom',
+  name: 'My Word List',
+  subtitle: 'Your own custom spelling words',
+  icon: '📝',
+  decorations: ['📝', '✨', '🌟', '📚'],
+  palette: {
+    bgFrom: '#ccfbf1',
+    bgTo: '#fef3c7',
+    accent: '#0d9488',
+    accentDark: '#115e59',
+    cardBg: '#ffffff',
+    badgeBg: '#ccfbf1',
+    pathColor: '#5eead4',
+  },
+  words: [],
+};
 
 export const App: React.FC = () => {
   const [player, setPlayer] = useState<PlayerState>(() => stateStore.load());
@@ -75,6 +103,22 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleAddCustomWord = (entry: WordEntry) => {
+    setPlayer((prev) => ({
+      ...prev,
+      customWords: [...prev.customWords, entry],
+    }));
+  };
+
+  const handleRemoveCustomWord = (word: string) => {
+    setPlayer((prev) => ({
+      ...prev,
+      customWords: prev.customWords.filter(
+        (w) => w.word.toLowerCase() !== word.toLowerCase(),
+      ),
+    }));
+  };
+
   const handleToggleThemeVisibility = (themeId: string) => {
     setPlayer((prev) => {
       const hidden = prev.hiddenThemeIds.includes(themeId);
@@ -94,6 +138,38 @@ export const App: React.FC = () => {
         onUpdateCharacter={handleUpdateCharacter}
         onUnlockItem={handleUnlockItem}
         onBack={() => setScreen({ type: 'home' })}
+      />
+    );
+  }
+
+  if (screen.type === 'vocab') {
+    return (
+      <VocabStudio
+        player={player}
+        onAddWord={handleAddCustomWord}
+        onRemoveWord={handleRemoveCustomWord}
+        onStartPractice={() => setScreen({ type: 'play-custom' })}
+        onBack={() => setScreen({ type: 'home' })}
+      />
+    );
+  }
+
+  if (screen.type === 'play-custom') {
+    if (player.customWords.length === 0) {
+      setScreen({ type: 'vocab' });
+      return null;
+    }
+    return (
+      <SpellingGame
+        theme={CUSTOM_WORD_THEME}
+        lessonIndex={0}
+        player={player}
+        customWords={player.customWords}
+        titleOverride="My Word List"
+        backLabel="← My Word List"
+        onWordSuccess={handleWordSuccess}
+        onFinishLesson={() => setScreen({ type: 'vocab' })}
+        onBackToMap={() => setScreen({ type: 'vocab' })}
       />
     );
   }
@@ -141,6 +217,7 @@ export const App: React.FC = () => {
       player={player}
       onSelectTheme={(theme) => setScreen({ type: 'level', themeId: theme.id })}
       onOpenStudio={() => setScreen({ type: 'studio' })}
+      onOpenVocab={() => setScreen({ type: 'vocab' })}
       onToggleThemeVisibility={handleToggleThemeVisibility}
     />
   );

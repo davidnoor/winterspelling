@@ -8,6 +8,7 @@ interface ThemeMapProps {
   player: PlayerState;
   onSelectTheme: (theme: ThemePack) => void;
   onOpenStudio: () => void;
+  onOpenVocab: () => void;
   onToggleThemeVisibility: (themeId: string) => void;
 }
 
@@ -16,6 +17,7 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
   player,
   onSelectTheme,
   onOpenStudio,
+  onOpenVocab,
   onToggleThemeVisibility,
 }) => {
   const [manageMode, setManageMode] = useState(false);
@@ -70,6 +72,9 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
         <div className="hero-actions">
           <button className="btn btn-primary" onClick={onOpenStudio}>
             ✨ Character & Shop
+          </button>
+          <button className="btn btn-vocab" onClick={onOpenVocab}>
+            📝 My Word List{player.customWords.length > 0 ? ` (${player.customWords.length})` : ''}
           </button>
           <button
             className="btn btn-secondary btn-sm"

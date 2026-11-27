@@ -9,6 +9,9 @@ interface SpellingGameProps {
   theme: ThemePack;
   lessonIndex: number;
   player: PlayerState;
+  customWords?: WordEntry[];
+  titleOverride?: string;
+  backLabel?: string;
   onWordSuccess: (
     themeId: string,
     word: string,
@@ -126,25 +129,47 @@ function buildLessonQueue(theme: ThemePack, lessonIndex: number): LessonStep[] {
   return steps;
 }
 
+function buildCustomQueue(customWords: WordEntry[]): {
+  pickedWords: WordEntry[];
+  steps: LessonStep[];
+} {
+  // Shuffle all custom words and randomly pick up to 5 words for this session
+  const pickedWords = shuffleArray(customWords).slice(0, 5);
+  const steps: LessonStep[] = [];
+  const modes: DifficultyMode[] = [0, 1, 2, 3];
+  for (const mode of modes) {
+    for (const entry of shuffleArray(pickedWords)) {
+      steps.push({ entry, mode, isReview: false });
+    }
+  }
+  return { pickedWords, steps };
+}
+
 export const SpellingGame: React.FC<SpellingGameProps> = ({
   theme,
   lessonIndex,
   player,
+  customWords,
+  titleOverride,
+  backLabel,
   onWordSuccess,
   onFinishLesson,
   onBackToMap,
 }) => {
-  const lessonWords = useMemo(
-    () => getLessonWords(theme, lessonIndex),
-    [theme, lessonIndex],
-  );
-
+  const isCustomMode = Boolean(customWords && customWords.length > 0);
   const [roundKey, setRoundKey] = useState(0);
-  const queue = useMemo(
-    () => buildLessonQueue(theme, lessonIndex),
+
+  const { sessionWords, queue } = useMemo(() => {
+    if (customWords && customWords.length > 0) {
+      const { pickedWords, steps } = buildCustomQueue(customWords);
+      return { sessionWords: pickedWords, queue: steps };
+    }
+    return {
+      sessionWords: getLessonWords(theme, lessonIndex),
+      queue: buildLessonQueue(theme, lessonIndex),
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme, lessonIndex, roundKey],
-  );
+  }, [theme, lessonIndex, customWords, roundKey]);
 
   const [stepIndex, setStepIndex] = useState(0);
   const [lessonComplete, setLessonComplete] = useState(false);
@@ -246,9 +271,10 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
     return () => window.clearTimeout(timer);
   }, [hintSecondsLeft]);
 
-  // 8-second inactivity nudge: companion makes noise (or solo character calls out) until activity resumes
+  // 8-second inactivity nudge: companion makes noise (or solo character calls out) until activity resumes,
+  // both while spelling and while waiting on the "Next →" button after solving a word.
   useEffect(() => {
-    if (lessonComplete || status === 'success') {
+    if (lessonComplete) {
       setIdleBubble(null);
       return;
     }
@@ -539,14 +565,14 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
         <div className="game-inner">
           <div className="card lesson-complete-card">
             <CharacterAvatar character={player.character} size={148} mood="cheer" />
-            <h1>Lesson {lessonIndex + 1} Mastered! 🎉</h1>
+            <h1>{isCustomMode ? 'Word Practice Complete! 🎉' : `Lesson ${lessonIndex + 1} Mastered! 🎉`}</h1>
             <p className="complete-subtitle">
               Way to go, {player.character.name || 'Winter'}! You completed all 4 difficulty rounds!
             </p>
             <div className="complete-stars">+{lessonStarsEarned} ⭐ Earned</div>
 
             <div className="complete-words-grid">
-              {lessonWords.map((entry) => (
+              {sessionWords.map((entry) => (
                 <div key={entry.word} className="complete-word-chip">
                   <span>{entry.emoji}</span> {entry.word}
                 </div>
@@ -559,10 +585,10 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
                 style={{ backgroundColor: theme.palette.accent }}
                 onClick={() => onFinishLesson(nextCircle)}
               >
-                Back to Level Map →
+                {isCustomMode ? 'Back to My Word List →' : 'Back to Level Map →'}
               </button>
               <button className="btn btn-secondary" onClick={handleReplayLesson}>
-                ↺ Play Lesson Again
+                {isCustomMode ? '🔀 Practice Again (New Shuffle!)' : '↺ Play Lesson Again'}
               </button>
             </div>
           </div>
@@ -581,10 +607,10 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
       <div className="game-inner">
         <div className="top-bar">
           <button className="btn btn-secondary" onClick={onBackToMap}>
-            ← Level Map
+            {backLabel ?? '← Level Map'}
           </button>
           <div className="game-theme-title">
-            <span>{theme.icon}</span> Lesson {lessonIndex + 1} · Step {stepIndex + 1} of {queue.length}
+            <span>{theme.icon}</span> {titleOverride ?? `Lesson ${lessonIndex + 1}`} · Step {stepIndex + 1} of {queue.length}
           </div>
           <div className="top-bar-right">
             {streak >= 2 && <span className="streak-pill">🔥 {streak}</span>}
@@ -643,32 +669,36 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
             >
               🔊 Hear Word
             </button>
-            <button
-              className="btn btn-secondary"
-              onClick={() => {
-                registerActivity();
-                const reqId = ++sentenceRequestRef.current;
-                setShowSentence(true);
-                speakSentence(currentEntry.sentence, () => {
-                  window.setTimeout(() => {
-                    if (sentenceRequestRef.current === reqId) {
-                      setShowSentence(false);
-                    }
-                  }, 600);
-                });
-              }}
-            >
-              💬 Hear Sentence
-            </button>
-            <button
-              className="btn btn-secondary"
-              onClick={() => {
-                registerActivity();
-                setHintSecondsLeft((prev) => (prev > 0 ? 0 : HINT_DURATION_SECONDS));
-              }}
-            >
-              💡 {hintSecondsLeft > 0 ? `Hide Hint (${hintSecondsLeft}s)` : 'Hint'}
-            </button>
+            {currentEntry.sentence && (
+              <button
+                className="btn btn-secondary"
+                onClick={() => {
+                  registerActivity();
+                  const reqId = ++sentenceRequestRef.current;
+                  setShowSentence(true);
+                  speakSentence(currentEntry.sentence, () => {
+                    window.setTimeout(() => {
+                      if (sentenceRequestRef.current === reqId) {
+                        setShowSentence(false);
+                      }
+                    }, 600);
+                  });
+                }}
+              >
+                💬 Hear Sentence
+              </button>
+            )}
+            {currentEntry.hint && (
+              <button
+                className="btn btn-secondary"
+                onClick={() => {
+                  registerActivity();
+                  setHintSecondsLeft((prev) => (prev > 0 ? 0 : HINT_DURATION_SECONDS));
+                }}
+              >
+                💡 {hintSecondsLeft > 0 ? `Hide Hint (${hintSecondsLeft}s)` : 'Hint'}
+              </button>
+            )}
           </div>
 
           {!isSpeechSupported() && (

@@ -17,8 +17,8 @@
 - [x] Take each lesson through all 4 difficulty modes (Unscramble -> Harder Unscramble -> Keyboard with Blanks -> Free Spell without blanks), weave in review words from prior lessons, and auto-hide hints after 10 seconds
 
 ## Up Next (Let's Explore Together!)
+- [x] Add custom word lists module ("My Word List") with shuffled random practice & star rewards
 - [ ] Playtest with Winter and tune word difficulty, speech rate/voice selection, and favorite themes
-- [ ] Add custom word lists (e.g., weekly school spelling list entry for parents/Winter)
 - [ ] Add sound effects (chimes, sparkles, gentle boops) with a mute toggle
 - [ ] Add daily streaks, themed badges, or a trophy room
 - [ ] Add a simple theme editor / toggle screen so themes can be enabled/disabled or created in-app

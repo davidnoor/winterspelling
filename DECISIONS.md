@@ -47,6 +47,10 @@ This file records human-made product and technical decisions for **Winter's Spel
 ### 10. 8-Second Inactivity Companion Nudges & Mild Red Letter Feedback
 - **Decision:** After 8 seconds of inactivity during spelling, Winter's companion gently makes its sound (hoot, meow, squeak, dragon rawr, unicorn chime) with a speech bubble — or her character says "Hello!" / "I'm still here!" if solo — until she interacts again. When a word is spelled incorrectly, any misplaced letters are shaded mild red so she can see which letters to fix.
 
+### 11. Custom Vocabulary Module ("My Word List")
+- **Decision:** Add a dedicated **My Word List** module alongside the Character Studio where Winter can add (by typing or by speaking via Web Speech Recognition with spoken/visual confirmation and alternative word choices), listen to, and remove her own spelling words (with optional sentence and hint), persisted in browser storage. Practicing her custom list shuffles and randomly picks words from her list through all 4 difficulty rounds while earning Stars and streaks.
+
+
 
 
 
