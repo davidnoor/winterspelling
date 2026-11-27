@@ -1,0 +1,160 @@
+import React, { useState } from 'react';
+import { LESSONS_PER_LEVEL, getLessonWords, getWordKey } from '../data/themes';
+import { PlayerState, ThemePack } from '../types/game';
+import { CharacterAvatar } from './CharacterAvatar';
+
+interface ThemeMapProps {
+  themes: ThemePack[];
+  player: PlayerState;
+  onSelectTheme: (theme: ThemePack) => void;
+  onOpenStudio: () => void;
+  onToggleThemeVisibility: (themeId: string) => void;
+}
+
+export const ThemeMap: React.FC<ThemeMapProps> = ({
+  themes,
+  player,
+  onSelectTheme,
+  onOpenStudio,
+  onToggleThemeVisibility,
+}) => {
+  const [manageMode, setManageMode] = useState(false);
+
+  const visibleThemes = manageMode
+    ? themes
+    : themes.filter((t) => !player.hiddenThemeIds.includes(t.id));
+
+  const getThemeStats = (theme: ThemePack) => {
+    let completedLessons = 0;
+    for (let i = 0; i < LESSONS_PER_LEVEL; i++) {
+      const words = getLessonWords(theme, i);
+      const done =
+        words.length > 0 &&
+        words.every((w) => (player.wordProgress[getWordKey(theme.id, w.word)]?.stage ?? 0) >= 4);
+      if (done) completedLessons += 1;
+    }
+
+    let totalSteps = 0;
+    const maxSteps = theme.words.length * 4;
+    for (const w of theme.words) {
+      totalSteps += player.wordProgress[getWordKey(theme.id, w.word)]?.stage ?? 0;
+    }
+
+    return {
+      completedLessons,
+      percent: maxSteps > 0 ? Math.round((totalSteps / maxSteps) * 100) : 0,
+    };
+  };
+
+  return (
+    <div className="home-container">
+      <header className="hero-banner card">
+        <div className="hero-left">
+          <CharacterAvatar character={player.character} size={112} mood="happy" />
+          <div>
+            <h1 className="app-title">
+              {player.character.name ? `${player.character.name}'s Spelling` : "Winter's Spelling"}
+            </h1>
+            <p className="app-subtitle">
+              Pick a themed level map! Each level has 10 lessons (40 words) and earns Stars for outfits & pals.
+            </p>
+            <div className="hero-stats">
+              <span className="star-pill">⭐ {player.stars} Stars</span>
+              <span className="stat-pill">📖 {player.totalWordsSpelled} Words Spelled</span>
+              {player.bestStreak > 1 && (
+                <span className="stat-pill">🔥 Best Streak: {player.bestStreak}</span>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="hero-actions">
+          <button className="btn btn-primary" onClick={onOpenStudio}>
+            ✨ Character & Shop
+          </button>
+          <button
+            className="btn btn-secondary btn-sm"
+            onClick={() => setManageMode((prev) => !prev)}
+          >
+            {manageMode ? 'Done Managing' : '⚙️ Manage Worlds'}
+          </button>
+        </div>
+      </header>
+
+      {manageMode && (
+        <div className="manage-banner">
+          Hide any worlds you want to skip for now, or turn them back on anytime!
+        </div>
+      )}
+
+      <section className="theme-grid">
+        {visibleThemes.map((theme) => {
+          const stats = getThemeStats(theme);
+          const isHidden = player.hiddenThemeIds.includes(theme.id);
+
+          return (
+            <div
+              key={theme.id}
+              className={`theme-card ${isHidden ? 'theme-hidden' : ''}`}
+              style={{
+                background: `linear-gradient(135deg, ${theme.palette.bgFrom}, ${theme.palette.bgTo})`,
+                borderColor: theme.palette.accent,
+              }}
+            >
+              <div className="theme-card-top">
+                <span className="theme-icon">{theme.icon}</span>
+                <span
+                  className="theme-badge"
+                  style={{
+                    backgroundColor: theme.palette.badgeBg,
+                    color: theme.palette.accentDark,
+                  }}
+                >
+                  {stats.completedLessons}/{LESSONS_PER_LEVEL} Lessons
+                </span>
+              </div>
+
+              <h3 className="theme-name">{theme.name}</h3>
+              <p className="theme-subtitle">{theme.subtitle}</p>
+
+              <div className="progress-track">
+                <div
+                  className="progress-fill"
+                  style={{
+                    width: `${stats.percent}%`,
+                    backgroundColor: theme.palette.accent,
+                  }}
+                />
+              </div>
+
+              <div className="theme-card-actions">
+                {!isHidden && (
+                  <button
+                    className="btn btn-theme"
+                    style={{ backgroundColor: theme.palette.accent }}
+                    onClick={() => onSelectTheme(theme)}
+                  >
+                    Open Level Map →
+                  </button>
+                )}
+                {manageMode && (
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => onToggleThemeVisibility(theme.id)}
+                  >
+                    {isHidden ? 'Show World' : 'Hide World'}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {visibleThemes.length === 0 && (
+        <div className="card empty-state">
+          <p>All worlds are currently hidden! Click "Manage Worlds" to bring them back.</p>
+        </div>
+      )}
+    </div>
+  );
+};

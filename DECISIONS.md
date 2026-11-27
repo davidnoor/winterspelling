@@ -1,0 +1,53 @@
+# Decision Log
+
+This file records human-made product and technical decisions for **Winter's Spelling**.
+
+## 2026-11-27
+
+### 1. Frontend Stack: Vite + React + TypeScript
+- **Decision:** Build the game as a client-side web app using Vite, React, and TypeScript.
+- **Why:** Fast iteration, strong typing for game state and theme/word data, great interactive UI capabilities, and a straightforward path to connect a backend API/database later.
+
+### 2. Core Spelling Gameplay: Progressive Mastery Modes
+- **Decision:** Words progress through three mastery stages as Winter practices them:
+  1. **Letter Tiles** (unscramble / tap letters to build the word)
+  2. **Missing Letters** (fill in the blanks with partial scaffolding)
+  3. **Full Spelling** (spell the complete word from scratch)
+- **Support:** Spoken word and example sentence via the browser's Web Speech API, plus optional hints.
+
+### 3. Modular, Pluggable Theme Worlds
+- **Decision:** Start with four initial themes (**Starlight Castle / Cozy Magic**, **Whispering Woods / Animals & Nature**, **Cosmic Rocket / Space & Adventure**, and **Cupcake Studio / Arts, Crafts & Baking**), structured as data-driven theme packs so new themes can be added easily and less-fun themes can be removed without changing game logic.
+
+### 4. Dual-Device Input: Laptop Keyboard + Tablet Touch
+- **Decision:** Support both physical keyboard typing and touch-friendly on-screen controls (large tappable letter tiles and an on-screen touch keyboard for full spelling) so Winter can play comfortably on either a laptop or an iPad/tablet.
+
+### 5. Browser-First State with Storage Abstraction
+- **Decision:** Persist progress, mastery, points, and character customization in `localStorage` behind a clean `StateStore` interface so we can swap in a database/backend later if we host for multiple players.
+
+### 6. Level Map with Curvy Path & 10 Lessons of 4 Words (Winter's Feedback)
+- **Decision:** Each theme is a level presented as a scenic map with a curvy left-to-right path containing 10 numbered circles (1–10).
+- **Interaction:** Winter's character appears directly on the map standing on a circle. Clicking the circle she is standing on launches that lesson. Clicking another unlocked circle moves her character there.
+- **Structure:** Each lesson teaches 4 words, for 40 words per themed level (e.g., Starlight Castle / mythical creatures, Whispering Woods / forest animals, Cosmic Rocket / space, Cupcake Studio / baking & crafts). Completing a lesson unlocks the next circle along the path, and replaying a lesson advances its words through the 3 mastery stages (earning up to 3 stars per circle).
+
+### 7. Full-Body Standing Character Figure
+- **Decision:** Replace the circular portrait avatar with a full-body standing character figure (Pokémon Go style, with arms, legs, shoes, full outfit, hat/accessory, and companion standing beside her feet) used on the level map circles and throughout the app.
+
+### 8. Four-Mode Lesson Progression, Review Words & Auto-Hiding Hints
+- **Decision:** Each lesson walks through all four difficulty levels for its 4 words:
+  1. **Unscramble** (scrambled exact letters of the word)
+  2. **Harder Unscramble** (scrambled letters mixed with extra decoy letters)
+  3. **Spell on Keyboard** (with letter-count blanks)
+  4. **Free Spell** (no blanks — doesn't reveal how many letters are in the word, submitted with Enter / Check)
+- **Review:** Lessons 2–10 automatically weave in review words from earlier lessons in the same level.
+- **Hints:** Clicking **Hint** shows the hint and automatically hides it after 10 seconds.
+
+### 9. Full-Body Companions, Adjustable Eye Color, Matching Previews & QWERTY Unscramble
+- **Decision:** All animals and people in the game use full-body illustrations (no floating heads), character thumbnails in the studio match the actual SVG outfits/items, eye color is customizable, and the Unscramble / Harder Unscramble rounds display the full QWERTY keyboard with unavailable letters greyed out so Winter learns keyboard layout at the same time.
+
+### 10. 8-Second Inactivity Companion Nudges & Mild Red Letter Feedback
+- **Decision:** After 8 seconds of inactivity during spelling, Winter's companion gently makes its sound (hoot, meow, squeak, dragon rawr, unicorn chime) with a speech bubble — or her character says "Hello!" / "I'm still here!" if solo — until she interacts again. When a word is spelled incorrectly, any misplaced letters are shaded mild red so she can see which letters to fix.
+
+
+
+
+
