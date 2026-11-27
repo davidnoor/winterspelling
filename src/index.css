@@ -172,6 +172,15 @@ button {
   gap: 10px;
 }
 
+.hero-sub-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.hero-sub-actions > button {
+  flex: 1;
+}
+
 .manage-banner {
   background: #eff6ff;
   border: 2px solid #bfdbfe;
@@ -1499,6 +1508,126 @@ button {
   background: #fee2e2;
   border-color: #fca5a5;
   color: #b91c1c;
+}
+
+/* Auth Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 100;
+}
+
+.auth-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-modal-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #312e81;
+}
+
+.auth-intro,
+.auth-sync-note,
+.auth-email {
+  margin: 0;
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.auth-unconfigured {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px;
+  color: #334155;
+  font-size: 0.92rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-unconfigured p {
+  margin: 0;
+}
+
+.auth-unconfigured code {
+  background: #e2e8f0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.auth-signed-in {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.btn-google {
+  width: 100%;
+  background: #ffffff;
+  color: #1e293b;
+  border: 2px solid #cbd5e1;
+  font-weight: 800;
+}
+
+.btn-google:hover {
+  background: #f8fafc;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+
+.auth-mode-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.auth-mode-tabs .tab-btn {
+  flex: 1;
+}
+
+.auth-info {
+  background: #dcfce7;
+  color: #166534;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 @media (max-width: 540px) {

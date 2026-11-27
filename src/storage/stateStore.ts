@@ -1,11 +1,12 @@
 import { DEFAULT_CHARACTER, getFreeItemIds } from '../data/character';
+import { supabase } from '../lib/supabase';
 import { PlayerState } from '../types/game';
 
 const STORAGE_KEY = 'winters-spelling:player-state:v1';
 
 /**
- * Storage abstraction so we can later swap localStorage
- * for a remote database/API without changing game logic.
+ * Storage abstraction supporting local guest mode (localStorage)
+ * and per-user cloud persistence (Supabase Postgres + RLS).
  */
 export interface StateStore {
   load(): PlayerState;
@@ -27,27 +28,31 @@ export function createInitialPlayerState(): PlayerState {
   };
 }
 
+export function normalizePlayerState(parsed: Partial<PlayerState> | null | undefined): PlayerState {
+  const initial = createInitialPlayerState();
+  if (!parsed) return initial;
+  return {
+    ...initial,
+    ...parsed,
+    character: {
+      ...initial.character,
+      ...(parsed.character ?? {}),
+    },
+    unlockedItems: Array.from(
+      new Set([...initial.unlockedItems, ...(parsed.unlockedItems ?? [])]),
+    ),
+    wordProgress: parsed.wordProgress ?? {},
+    hiddenThemeIds: parsed.hiddenThemeIds ?? [],
+    customWords: parsed.customWords ?? [],
+  };
+}
+
 class LocalStorageStateStore implements StateStore {
   load(): PlayerState {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return createInitialPlayerState();
-      const parsed = JSON.parse(raw) as Partial<PlayerState>;
-      const initial = createInitialPlayerState();
-      return {
-        ...initial,
-        ...parsed,
-        character: {
-          ...initial.character,
-          ...(parsed.character ?? {}),
-        },
-        unlockedItems: Array.from(
-          new Set([...initial.unlockedItems, ...(parsed.unlockedItems ?? [])]),
-        ),
-        wordProgress: parsed.wordProgress ?? {},
-        hiddenThemeIds: parsed.hiddenThemeIds ?? [],
-        customWords: parsed.customWords ?? [],
-      };
+      return normalizePlayerState(JSON.parse(raw) as Partial<PlayerState>);
     } catch {
       return createInitialPlayerState();
     }
@@ -69,3 +74,41 @@ class LocalStorageStateStore implements StateStore {
 }
 
 export const stateStore: StateStore = new LocalStorageStateStore();
+
+/**
+ * Loads a signed-in user's saved PlayerState from Supabase.
+ * Returns null if the user has no cloud record yet (first sign-in).
+ */
+export async function loadCloudPlayerState(userId: string): Promise<PlayerState | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('player_states')
+    .select('state')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+  if (!data?.state) return null;
+  return normalizePlayerState(data.state as Partial<PlayerState>);
+}
+
+/**
+ * Upserts a signed-in user's PlayerState to Supabase.
+ */
+export async function saveCloudPlayerState(userId: string, state: PlayerState): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.from('player_states').upsert(
+    {
+      user_id: userId,
+      state,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'user_id' },
+  );
+
+  if (error) {
+    throw error;
+  }
+}

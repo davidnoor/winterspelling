@@ -18,8 +18,8 @@
 
 ## Up Next (Let's Explore Together!)
 - [x] Add custom word lists module ("My Word List") with shuffled random practice & star rewards
+- [x] Add Vercel + Supabase persistent backend, Email/Google auth, and local-to-cloud progress migration
 - [ ] Playtest with Winter and tune word difficulty, speech rate/voice selection, and favorite themes
 - [ ] Add sound effects (chimes, sparkles, gentle boops) with a mute toggle
 - [ ] Add daily streaks, themed badges, or a trophy room
 - [ ] Add a simple theme editor / toggle screen so themes can be enabled/disabled or created in-app
-- [ ] Future: Multi-user profiles and optional cloud/database sync

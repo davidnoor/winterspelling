@@ -1,23 +1,31 @@
+import type { User } from '@supabase/supabase-js';
 import React, { useState } from 'react';
 import { LESSONS_PER_LEVEL, getLessonWords, getWordKey } from '../data/themes';
 import { PlayerState, ThemePack } from '../types/game';
+import type { SyncStatus } from './AuthModal';
 import { CharacterAvatar } from './CharacterAvatar';
 
 interface ThemeMapProps {
   themes: ThemePack[];
   player: PlayerState;
+  user: User | null;
+  syncStatus: SyncStatus;
   onSelectTheme: (theme: ThemePack) => void;
   onOpenStudio: () => void;
   onOpenVocab: () => void;
+  onOpenAuth: () => void;
   onToggleThemeVisibility: (themeId: string) => void;
 }
 
 export const ThemeMap: React.FC<ThemeMapProps> = ({
   themes,
   player,
+  user,
+  syncStatus,
   onSelectTheme,
   onOpenStudio,
   onOpenVocab,
+  onOpenAuth,
   onToggleThemeVisibility,
 }) => {
   const [manageMode, setManageMode] = useState(false);
@@ -76,12 +84,21 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
           <button className="btn btn-vocab" onClick={onOpenVocab}>
             📝 My Word List{player.customWords.length > 0 ? ` (${player.customWords.length})` : ''}
           </button>
-          <button
-            className="btn btn-secondary btn-sm"
-            onClick={() => setManageMode((prev) => !prev)}
-          >
-            {manageMode ? 'Done Managing' : '⚙️ Manage Worlds'}
-          </button>
+          <div className="hero-sub-actions">
+            <button className="btn btn-secondary btn-sm" onClick={onOpenAuth}>
+              {user
+                ? syncStatus === 'syncing'
+                  ? '☁️ Syncing...'
+                  : '☁️ Account'
+                : '🔑 Sign In'}
+            </button>
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={() => setManageMode((prev) => !prev)}
+            >
+              {manageMode ? 'Done' : '⚙️ Worlds'}
+            </button>
+          </div>
         </div>
       </header>
 

@@ -1,11 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import React, { useEffect, useRef, useState } from 'react';
+import { AuthModal, SyncStatus } from './components/AuthModal';
 import { CharacterStudio } from './components/CharacterStudio';
 import { LevelMap } from './components/LevelMap';
 import { SpellingGame } from './components/SpellingGame';
 import { ThemeMap } from './components/ThemeMap';
 import { VocabStudio } from './components/VocabStudio';
 import { THEME_PACKS, getWordKey } from './data/themes';
-import { stateStore } from './storage/stateStore';
+import { supabase } from './lib/supabase';
+import {
+  createInitialPlayerState,
+  loadCloudPlayerState,
+  saveCloudPlayerState,
+  stateStore,
+} from './storage/stateStore';
 import {
   CharacterConfig,
   DifficultyMode,
@@ -44,10 +52,100 @@ const CUSTOM_WORD_THEME: ThemePack = {
 export const App: React.FC = () => {
   const [player, setPlayer] = useState<PlayerState>(() => stateStore.load());
   const [screen, setScreen] = useState<Screen>({ type: 'home' });
+  const [user, setUser] = useState<User | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('guest');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
+  // Prevents overwriting cloud state with stale local state before initial cloud load finishes
+  const cloudReadyForUserRef = useRef<string | null>(null);
+
+  // Always mirror state locally for instant loads and offline resilience
   useEffect(() => {
     stateStore.save(player);
   }, [player]);
+
+  // Listen to Supabase Auth session changes
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+
+    const handleSessionUser = async (nextUser: User | null) => {
+      if (!active) return;
+      setUser(nextUser);
+
+      if (!nextUser) {
+        cloudReadyForUserRef.current = null;
+        setSyncStatus('guest');
+        return;
+      }
+
+      setSyncStatus('syncing');
+      try {
+        const cloudState = await loadCloudPlayerState(nextUser.id);
+        if (!active) return;
+
+        if (cloudState) {
+          // Existing cloud account -> load cloud state
+          cloudReadyForUserRef.current = nextUser.id;
+          setPlayer(cloudState);
+          setSyncStatus('saved');
+        } else {
+          // First time signing in -> migrate current local guest state up to cloud!
+          const localSnapshot = stateStore.load();
+          await saveCloudPlayerState(nextUser.id, localSnapshot);
+          if (!active) return;
+          cloudReadyForUserRef.current = nextUser.id;
+          setSyncStatus('saved');
+        }
+      } catch {
+        if (!active) return;
+        cloudReadyForUserRef.current = nextUser.id;
+        setSyncStatus('error');
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      handleSessionUser(data.session?.user ?? null);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      handleSessionUser(session?.user ?? null);
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Debounced cloud sync whenever player state changes while signed in
+  useEffect(() => {
+    if (!supabase || !user || cloudReadyForUserRef.current !== user.id) return;
+
+    setSyncStatus('syncing');
+    const timer = window.setTimeout(async () => {
+      try {
+        await saveCloudPlayerState(user.id, player);
+        setSyncStatus('saved');
+      } catch {
+        setSyncStatus('error');
+      }
+    }, 650);
+
+    return () => window.clearTimeout(timer);
+  }, [player, user]);
+
+  const handleSignOut = async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    cloudReadyForUserRef.current = null;
+    setUser(null);
+    setSyncStatus('guest');
+    // Start a clean guest state on sign-out so a different sibling doesn't inherit the previous account's state
+    setPlayer(createInitialPlayerState());
+    setScreen({ type: 'home' });
+  };
 
   const handleUpdateCharacter = (nextCharacter: CharacterConfig) => {
     setPlayer((prev) => ({
@@ -131,8 +229,10 @@ export const App: React.FC = () => {
     });
   };
 
+  let content: React.ReactNode = null;
+
   if (screen.type === 'studio') {
-    return (
+    content = (
       <CharacterStudio
         player={player}
         onUpdateCharacter={handleUpdateCharacter}
@@ -140,10 +240,8 @@ export const App: React.FC = () => {
         onBack={() => setScreen({ type: 'home' })}
       />
     );
-  }
-
-  if (screen.type === 'vocab') {
-    return (
+  } else if (screen.type === 'vocab') {
+    content = (
       <VocabStudio
         player={player}
         onAddWord={handleAddCustomWord}
@@ -152,32 +250,28 @@ export const App: React.FC = () => {
         onBack={() => setScreen({ type: 'home' })}
       />
     );
-  }
-
-  if (screen.type === 'play-custom') {
+  } else if (screen.type === 'play-custom') {
     if (player.customWords.length === 0) {
       setScreen({ type: 'vocab' });
-      return null;
+    } else {
+      content = (
+        <SpellingGame
+          theme={CUSTOM_WORD_THEME}
+          lessonIndex={0}
+          player={player}
+          customWords={player.customWords}
+          titleOverride="My Word List"
+          backLabel="← My Word List"
+          onWordSuccess={handleWordSuccess}
+          onFinishLesson={() => setScreen({ type: 'vocab' })}
+          onBackToMap={() => setScreen({ type: 'vocab' })}
+        />
+      );
     }
-    return (
-      <SpellingGame
-        theme={CUSTOM_WORD_THEME}
-        lessonIndex={0}
-        player={player}
-        customWords={player.customWords}
-        titleOverride="My Word List"
-        backLabel="← My Word List"
-        onWordSuccess={handleWordSuccess}
-        onFinishLesson={() => setScreen({ type: 'vocab' })}
-        onBackToMap={() => setScreen({ type: 'vocab' })}
-      />
-    );
-  }
-
-  if (screen.type === 'level') {
+  } else if (screen.type === 'level') {
     const activeTheme: ThemePack | undefined = THEME_PACKS.find((t) => t.id === screen.themeId);
     if (activeTheme) {
-      return (
+      content = (
         <LevelMap
           theme={activeTheme}
           player={player}
@@ -189,12 +283,10 @@ export const App: React.FC = () => {
         />
       );
     }
-  }
-
-  if (screen.type === 'play') {
+  } else if (screen.type === 'play') {
     const activeTheme: ThemePack | undefined = THEME_PACKS.find((t) => t.id === screen.themeId);
     if (activeTheme) {
-      return (
+      content = (
         <SpellingGame
           theme={activeTheme}
           lessonIndex={screen.lessonIndex}
@@ -211,15 +303,34 @@ export const App: React.FC = () => {
     }
   }
 
+  if (!content) {
+    content = (
+      <ThemeMap
+        themes={THEME_PACKS}
+        player={player}
+        user={user}
+        syncStatus={syncStatus}
+        onSelectTheme={(theme) => setScreen({ type: 'level', themeId: theme.id })}
+        onOpenStudio={() => setScreen({ type: 'studio' })}
+        onOpenVocab={() => setScreen({ type: 'vocab' })}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onToggleThemeVisibility={handleToggleThemeVisibility}
+      />
+    );
+  }
+
   return (
-    <ThemeMap
-      themes={THEME_PACKS}
-      player={player}
-      onSelectTheme={(theme) => setScreen({ type: 'level', themeId: theme.id })}
-      onOpenStudio={() => setScreen({ type: 'studio' })}
-      onOpenVocab={() => setScreen({ type: 'vocab' })}
-      onToggleThemeVisibility={handleToggleThemeVisibility}
-    />
+    <>
+      {content}
+      {authModalOpen && (
+        <AuthModal
+          user={user}
+          syncStatus={syncStatus}
+          onClose={() => setAuthModalOpen(false)}
+          onSignOut={handleSignOut}
+        />
+      )}
+    </>
   );
 };
 

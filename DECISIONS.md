@@ -50,6 +50,11 @@ This file records human-made product and technical decisions for **Winter's Spel
 ### 11. Custom Vocabulary Module ("My Word List")
 - **Decision:** Add a dedicated **My Word List** module alongside the Character Studio where Winter can add (by typing or by speaking via Web Speech Recognition with spoken/visual confirmation and alternative word choices), listen to, and remove her own spelling words (with optional sentence and hint), persisted in browser storage. Practicing her custom list shuffles and randomly picks words from her list through all 4 difficulty rounds while earning Stars and streaks.
 
+### 12. Deployment & Per-User Cloud Sync (Vercel + Supabase)
+- **Decision:** Deploy the Vite app on **Vercel** (auto-deploying from GitHub) and use **Supabase** (Postgres + Row-Level Security + Auth) for persistent per-user state.
+- **Auth & Guest Fallback:** Support Email/Password and optional Google Sign-In, while keeping local guest mode as a seamless fallback and automatically migrating existing local progress to the cloud on first sign-in.
+
+
 
 
 
