@@ -3,8 +3,8 @@ import { RawWordTuple, toWordEntries } from './helpers';
 
 /**
  * Curated Dolch & Fry High-Frequency Sight Words organized by Grade Level (1–6).
- * One sight word from the player's current grade is woven into every 4-word lesson
- * across all themed worlds so Winter masters everyday high-frequency words naturally.
+ * 40 distinct sight words per grade (240 total) so the 4 starter worlds have zero overlap
+ * and every world gets a wide, varied spread of essential everyday words.
  */
 const FRY_DOLCH_RAW: Record<GradeLevel, RawWordTuple[]> = {
   1: [
@@ -28,6 +28,26 @@ const FRY_DOLCH_RAW: Record<GradeLevel, RawWordTuple[]> = {
     ['good', 'You did a really good job today!', 'Double o in the middle!', '👍'],
     ['into', 'The frog hopped into the cool pond.', 'In + to!', '🐸'],
     ['that', 'Look at that glowing purple lantern!', 'Starts with th-, rhymes with cat!', '🏮'],
+    ['then', 'First we mix the dough, then we bake it.', 'Starts with th-, rhymes with pen!', '➡️'],
+    ['them', 'We baked warm cookies for them.', 'Starts with th-, ends with -em.', '🍪'],
+    ['very', 'The fluffy bunny was very gentle.', 'Starts with v, ends with -ry.', '🐰'],
+    ['want', 'Do you want to explore Coral Cove?', 'Starts with w, ends with -nt.', '🧜‍♀️'],
+    ['give', 'Please give the owl a tiny wave.', 'Silent e at the end: g-i-v-e.', '🦉'],
+    ['live', 'Mermaids live beside glowing reefs.', 'Rhymes with give!', '🪸'],
+    ['love', 'We love reading bedtime stories.', 'Silent e at the end: l-o-v-e.', '💛'],
+    ['many', 'So many stars twinkled overhead.', 'Starts with m, ends with -ny.', '✨'],
+    ['more', 'Let us earn some more shiny stars!', 'Silent e at the end: m-o-r-e.', '⭐'],
+    ['most', 'Which world do you like the most?', 'Rhymes with post!', '🏆'],
+    ['over', 'A bright rainbow arched over the hill.', 'Two parts: o-ver.', '🌈'],
+    ['only', 'There is only one word left in this round!', 'Two parts: on-ly.', '1️⃣'],
+    ['does', 'How high does the silver rocket fly?', 'Do + es!', '🚀'],
+    ['goes', 'The winding path goes past the pond.', 'Go + es!', '🛤️'],
+    ['been', 'Have you ever been to a planetarium?', 'Double e in the middle!', '🔭'],
+    ['find', 'Can you find the hidden pearl?', 'Rhymes with kind!', '🔍'],
+    ['know', 'I know how to spell this tricky word!', 'Starts with silent k before n!', '💡'],
+    ['walk', 'Let us walk along the mossy trail.', 'Has a silent l in the middle!', '🥾'],
+    ['talk', 'The owl and cat love to talk at dusk.', 'Rhymes with walk (silent l)!', '💬'],
+    ['once', 'Once upon a time there was a sky castle.', 'Starts with o, ends with -ce!', '🏰'],
   ],
   2: [
     ['because', 'We brought umbrellas because it might rain.', 'Be + cause!', '☔'],
@@ -45,11 +65,31 @@ const FRY_DOLCH_RAW: Record<GradeLevel, RawWordTuple[]> = {
     ['right', 'Turn right at the glowing crystal bridge.', 'Silent gh in the middle!', '➡️'],
     ['first', 'Lesson one is the very first circle.', 'Uses ir in the middle!', '🥇'],
     ['found', 'She found a shiny shell on the beach.', 'Uses ou in the middle!', '🐚'],
-    ['every', 'Every star shines bright at night.', 'Three quick letters + ry: ev-er-y.', '✨'],
+    ['every', 'Every star shines bright at night.', 'Three parts: ev-er-y.', '✨'],
     ['great', 'What a great adventure this is!', 'Uses ea in the middle!', '🎉'],
     ['again', 'Let us play that fun song again!', 'A + gain!', '🔁'],
     ['after', 'A rainbow appeared after the shower.', 'Two parts: af-ter.', '🌈'],
-    ['many', 'So many fireflies glowed in the woods.', 'Starts with m, ends with -ny.', '✨'],
+    ['people', 'Many people love stargazing in summer.', 'Starts with peo-!', '👨‍👩‍👧'],
+    ['water', 'Cool clear water sparkled in the brook.', 'Two parts: wa-ter.', '💧'],
+    ['little', 'A little baby dragon blew bubbles.', 'Double t: lit-tle!', '🐉'],
+    ['other', 'Let us check the other side of the island.', 'Starts with o, has th!', '🏝️'],
+    ['about', 'Tell me all about your favorite book.', 'A + bout (ou)!', '📚'],
+    ['think', 'Take a second to think before typing.', 'Starts with th-, ends with -nk.', '💭'],
+    ['thank', 'Always remember to say thank you!', 'Starts with th-, rhymes with bank!', '💛'],
+    ['those', 'Look at those glowing purple crystals!', 'Starts with th-, silent e!', '💎'],
+    ['these', 'These chocolate cookies smell amazing!', 'Starts with th-, silent e!', '🍪'],
+    ['under', 'A tiny frog sat under a toadstool.', 'Two parts: un-der.', '🐸'],
+    ['never', 'Never give up on a tricky word!', 'Two parts: nev-er.', '💪'],
+    ['start', 'Click the circle to start the lesson.', 'Starts with st-, ends with -art.', '▶️'],
+    ['story', 'Every world has its own fun story.', 'Two parts: sto-ry.', '📖'],
+    ['light', 'A warm lantern light guided us home.', 'Has silent gh in the middle!', '🏮'],
+    ['might', 'We might spot a shooting star tonight!', 'Rhymes with light!', '🌠'],
+    ['night', 'Fireflies blink brightly in the night.', 'Rhymes with light!', '🌙'],
+    ['while', 'She hummed a tune while painting.', 'Starts with wh-, silent e!', '🎨'],
+    ['white', 'Fluffy white clouds drifted overhead.', 'Starts with wh-, silent e!', '☁️'],
+    ['small', 'A small seahorse hid in the kelp.', 'Double l at the end!', '🐴'],
+    ['world', 'Which magical world will you explore next?', 'Uses or in the middle!', '🌍'],
+    ['carry', 'Pack a lantern to carry down the path.', 'Double r: car-ry!', '🎒'],
   ],
   3: [
     ['through', 'The path winds through the whispering pines.', 'Starts with thr-, ends with -ough!', '🌲'],
@@ -72,6 +112,26 @@ const FRY_DOLCH_RAW: Record<GradeLevel, RawWordTuple[]> = {
     ['picture', 'She painted a bright picture of a castle.', 'Pic + ture!', '🖼️'],
     ['question', 'Raise your hand if you have a question.', 'Starts with qu-, ends with -tion!', '❓'],
     ['answer', 'Take a breath and check your answer.', 'Has a silent w in the middle!', '✅'],
+    ['another', 'Let us try another fun spelling round!', 'An + other!', '🔁'],
+    ['without', 'Can you spell it without any blanks?', 'With + out!', '🏆'],
+    ['nothing', 'Nothing can stop a curious explorer!', 'No + thing!', '🧭'],
+    ['something', 'There is something sparkly in that chest!', 'Some + thing!', '💎'],
+    ['everyone', 'Everyone cheered when she finished Lesson ten!', 'Every + one!', '🎉'],
+    ['sometimes', 'Sometimes tricky words have silent letters.', 'Some + times!', '🤫'],
+    ['morning', 'Dewdrops glittered in the sunny morning.', 'Morn + ing!', '🌅'],
+    ['evening', 'Owls wake up in the quiet purple evening.', 'Even + ing!', '🦉'],
+    ['mountain', 'Snow sparkled atop the tall mountain.', 'Ends with -tain!', '🏔️'],
+    ['example', 'Listen to the example sentence for a clue.', 'Ex + am + ple!', '💬'],
+    ['children', 'Children love exploring magical story worlds.', 'Child + ren!', '👧'],
+    ['hundred', 'She earned over a hundred golden stars!', 'Hun + dred!', '💯'],
+    ['thousand', 'A thousand fireflies lit up the meadow.', 'Thou + sand!', '✨'],
+    ['probably', 'That glowing cave is probably full of gems.', 'Prob + a + bly!', '🔮'],
+    ['suddenly', 'Suddenly a bright rainbow arched across the sky!', 'Sudden + ly (double d)!', '🌈'],
+    ['carefully', 'Listen carefully to every single sound.', 'Careful + ly (double l)!', '👂'],
+    ['friendly', 'A friendly dolphin swam alongside our boat.', 'Friend + ly (ie)!', '🐬'],
+    ['wonderful', 'What a wonderful day for an adventure!', 'Wonder + ful (one l)!', '🌟'],
+    ['decided', 'Winter decided to unlock Mythical Skies!', 'De + cided!', '🪽'],
+    ['surprise', 'There is a fun surprise at Lesson ten!', 'Sur + prise (two r’s)!', '🎁'],
   ],
   4: [
     ['although', 'Although the trail was steep, the view was amazing.', 'Al + though (one l, silent gh)!', '🏔️'],
@@ -81,7 +141,6 @@ const FRY_DOLCH_RAW: Record<GradeLevel, RawWordTuple[]> = {
     ['describe', 'Can you describe the glowing sky whale?', 'De + scribe!', '🐋'],
     ['discover', 'Explorers love to discover hidden islands.', 'Dis + cover!', '🧭'],
     ['especially', 'She especially loved the fluffy baby owl.', 'Es-pe-cial-ly (double l)!', '🦉'],
-    ['example', 'Listen to the example sentence for a clue.', 'Ex + am + ple!', '💬'],
     ['experience', 'Visiting the planetarium was a fun experience.', 'Ex-pe-ri-ence!', '🌌'],
     ['familiar', 'That cozy melody sounds wonderfully familiar.', 'Fa-mil-iar!', '🎵'],
     ['forward', 'Step forward onto the next stepping stone.', 'For + ward!', '👣'],
@@ -94,11 +153,31 @@ const FRY_DOLCH_RAW: Record<GradeLevel, RawWordTuple[]> = {
     ['natural', 'Fireflies make their own natural evening light.', 'Na-tur-al!', '✨'],
     ['ordinary', 'No ordinary day includes meeting a unicorn!', 'Or-di-nar-y!', '🦄'],
     ['possible', 'With practice, tricky words become possible!', 'Double s: pos-si-ble!', '🌟'],
+    ['remembered', 'She remembered the silent letter right away!', 'Remember + ed!', '🧠'],
+    ['separate', 'Keep the star coins in a separate pouch.', 'Sep-a-rate (has "a rat" inside it)!', '🪙'],
+    ['straight', 'Follow the rainbow bridge straight ahead.', 'Uses ai and silent gh!', '🌈'],
+    ['strength', 'Pulling up the anchor took real strength.', 'Ends with -gth!', '⚓'],
+    ['through', 'They sailed straight through the lavender mist.', 'Starts with thr-, ends with -ough!', '⛵'],
+    ['thoughtful', 'What a thoughtful and kind message!', 'Thought + ful!', '💛'],
+    ['actually', 'Dolphins are actually playful ocean mammals.', 'Actual + ly (double l)!', '🐬'],
+    ['adventure', 'Every themed world is a brand new adventure.', 'Ad + ven + ture!', '🗺️'],
+    ['attention', 'Pay close attention to double letters!', 'Double t: at-ten-tion!', '👀'],
+    ['calendar', 'Mark your yearly checkup on the calendar.', 'Ends with -ar, not -er!', '📅'],
+    ['century', 'A hundred years makes one whole century.', 'Cen + tu + ry!', '⏳'],
+    ['character', 'Customize your character in the Star Shop!', 'Starts with ch- (k sound)!', '✨'],
+    ['curious', 'A curious fox peeked from behind the fern.', 'Cu-ri-ous!', '🦊'],
+    ['dangerous', 'Steep volcanic cliffs can be dangerous.', 'Danger + ous!', '🌋'],
+    ['delicious', 'Freshly baked strawberry tarts taste delicious!', 'De-li-cious!', '🍓'],
+    ['direction', 'Check the compass to find the right direction.', 'Di-rec-tion!', '🧭'],
+    ['disappear', 'Morning fog will disappear when the sun rises.', 'One s, double p: dis + appear!', '☀️'],
+    ['excellent', 'You did an excellent job on Free Spell!', 'Double l: ex-cel-lent!', '🏆'],
+    ['favorite', 'Which soundtrack is your favorite one?', 'Fa-vor-ite!', '🎵'],
+    ['journey', 'Our journey across Dino Valley begins now!', 'Jour + ney (ou, ey)!', '🦕'],
+    ['language', 'English is a playful and creative language.', 'Lan + guage (ua)!', '📖'],
   ],
   5: [
     ['achieve', 'You can achieve anything one step at a time.', 'A + chieve (i before e)!', '🏆'],
     ['appreciate', 'We appreciate every thoughtful helper.', 'Double p: ap-pre-ci-ate!', '💛'],
-    ['calendar', 'Mark your yearly placement test on the calendar!', 'Ends with -ar, not -er!', '📅'],
     ['category', 'Pick your favorite category in the Character Studio.', 'Cat-e-go-ry!', '🎨'],
     ['community', 'A friendly community looks out for everyone.', 'Double m: com-mu-ni-ty!', '🏘️'],
     ['curiosity', 'Curiosity leads to the best discoveries.', 'Cu-ri-os-i-ty!', '🔍'],
@@ -116,6 +195,27 @@ const FRY_DOLCH_RAW: Record<GradeLevel, RawWordTuple[]> = {
     ['persuade', 'The cute cat tried to persuade us for extra treats.', 'Per-suade (ua)!', '🐱'],
     ['recognize', 'Do you recognize that twinkling constellation?', 'Rec-og-nize!', '🌌'],
     ['restaurant', 'The cozy bakery restaurant smelled like croissants.', 'Res-tau-rant (au)!', '🥐'],
+    ['temperature', 'Check the oven temperature before baking.', 'Tem-per-a-ture!', '🌡️'],
+    ['accompanied', 'Her trusty owl accompanied her on every quest.', 'Double c: ac-com-pa-nied!', '🦉'],
+    ['according', 'Sort the shells according to their color.', 'Double c: ac-cord-ing!', '🐚'],
+    ['aggressive', 'Only storybook dragons act aggressive — ours is sweet!', 'Double g and double s!', '🐉'],
+    ['amateur', 'Even an amateur painter can make joyful art.', 'Am-a-teur (eu)!', '🎨'],
+    ['apparent', 'It was apparent that she practiced hard!', 'Double p: ap-par-ent!', '⭐'],
+    ['attached', 'A golden ribbon was attached to the wand.', 'Double t: at-tached!', '🎀'],
+    ['available', 'Three brand new worlds are available to unlock!', 'A-vail-a-ble!', '🗺️'],
+    ['average', 'An average owl flies almost completely silently.', 'Av-er-age!', '🦉'],
+    ['awkward', 'Baby penguins take cute awkward little waddles.', 'Awk + ward!', '🐧'],
+    ['bargain', 'Unlocking a whole world for stars is a bargain!', 'Bar + gain (ai)!', '🌟'],
+    ['committee', 'A committee of squirrels planned the acorn feast.', 'Double m, double t, double e!', '🐿️'],
+    ['communicate', 'Whales communicate with songs across miles of sea.', 'Double m: com-mu-ni-cate!', '🐋'],
+    ['competition', 'A friendly spelling competition is super fun.', 'Com-pe-ti-tion!', '🏆'],
+    ['conscience', 'Listen to your kind heart and conscience.', 'Con + science (sc)!', '💛'],
+    ['convenience', 'Having a custom word list is a great convenience.', 'Con-ve-nience (ie)!', '📝'],
+    ['desperate', 'The hungry bunny was desperate for a crunchy carrot.', 'Des-per-ate!', '🥕'],
+    ['dictionary', 'Look up cool new words in a dictionary!', 'Dic-tion-ar-y!', '📚'],
+    ['embarrass', 'Mistakes never embarrass a brave learner!', 'Double r and double s!', '😊'],
+    ['existence', 'Fossils prove the existence of feathered dinosaurs.', 'Ex-is-tence!', '🦴'],
+    ['lightning', 'Bright lightning flashed above the cloud temple.', 'Light + ning (no e before n)!', '⚡'],
   ],
   6: [
     ['accommodate', 'The grand castle can accommodate a hundred guests.', 'Double c AND double m!', '🏰'],
@@ -138,11 +238,46 @@ const FRY_DOLCH_RAW: Record<GradeLevel, RawWordTuple[]> = {
     ['perseverance', 'Steady perseverance turns tough words into easy ones.', 'Per-se-ver-ance!', '🌟'],
     ['questionnaire', 'The placement checkup works like a fun questionnaire.', 'Double n: ques-tion-naire!', '📋'],
     ['simultaneously', 'Two shooting stars flashed simultaneously overhead.', 'Si-mul-ta-ne-ous-ly!', '🌠'],
+    ['bureaucracy', 'Even a royal castle tries to avoid silly bureaucracy!', 'Bu-reau-cra-cy (eau)!', '📜'],
+    ['camouflage', 'Octopuses are world champions of instant camouflage.', 'Cam-ou-flage!', '🐙'],
+    ['catastrophe', 'Heroic teamwork prevented a cupcake catastrophe!', 'Ca-tas-tro-phe (ph)!', '🧁'],
+    ['choreography', 'Dolphins leaped in joyful natural choreography.', 'Starts with ch- (k), uses ph!', '🐬'],
+    ['circumstance', 'Stay cheerful no matter the circumstance!', 'Cir-cum-stance!', '☀️'],
+    ['connoisseur', 'She became a true connoisseur of magical tales.', 'Double n and double s!', '📖'],
+    ['controversy', 'Scientists love debating every new dino controversy.', 'Con-tro-ver-sy!', '🦕'],
+    ['curriculum', 'Spelling games make the curriculum way more fun!', 'Double r: cur-ric-u-lum!', '🎓'],
+    ['entrepreneur', 'The young cupcake entrepreneur opened a sunny stand.', 'En-tre-pre-neur (eu)!', '🧁'],
+    ['fluorescent', 'Deep-sea corals glow in bright fluorescent colors.', 'Fluo-res-cent (uo, sc)!', '🪸'],
+    ['idiosyncrasy', 'Every storybook wizard has a funny idiosyncrasy.', 'Id-i-o-syn-cra-sy (y)!', '🧙'],
+    ['infrastructure', 'Floating bridges formed Cloud City’s infrastructure.', 'Infra + structure!', '🌉'],
+    ['magnificent', 'A magnificent aurora rippled across the polar sky.', 'Mag-nif-i-cent!', '🌌'],
+    ['maintenance', 'Keeping a starship shiny takes careful maintenance.', 'Main-te-nance!', '🚀'],
+    ['millennium', 'One thousand years is a full millennium.', 'Double l and double n!', '⏳'],
+    ['mischievous', 'A mischievous sprite hid all the colored pencils.', 'Mis-chie-vous (ie)!', '🧚'],
+    ['onomatopoeia', 'Words like splash, meow, and hoot are onomatopoeia!', 'Ono-mato-poeia (oei)!', '🦉'],
+    ['pronunciation', 'Tap Hear Word to check the exact pronunciation.', 'Pro-nun-ci-a-tion (no o after n)!', '🔊'],
+    ['reminisce', 'Looking at old drawings makes us happily reminisce.', 'Rem-i-nisce (sc)!', '🖼️'],
+    ['unanimous', 'The vote for ice cream after spelling was unanimous!', 'U-nan-i-mous!', '🍦'],
   ],
 };
 
-// Simple deterministic hash so each theme gets its own spread of Fry/Dolch words
-function themeOffset(themeId: string): number {
+// Explicitly spaced starting offsets across the 40-word grade bank so the 4 starter
+// worlds (0, 10, 20, 30) have ZERO overlapping sight words, and unlockable worlds
+// pull widely staggered slices.
+const WORLD_SIGHT_OFFSETS: Record<string, number> = {
+  'cozy-magic': 0,
+  'nature-pals': 10,
+  'space-quest': 20,
+  'craft-bakery': 30,
+  'mythical-skies': 5,
+  'coral-cove': 15,
+  'dino-valley': 25,
+};
+
+function getWorldOffset(themeId: string): number {
+  if (themeId in WORLD_SIGHT_OFFSETS) {
+    return WORLD_SIGHT_OFFSETS[themeId];
+  }
   let sum = 0;
   for (let i = 0; i < themeId.length; i++) {
     sum += themeId.charCodeAt(i);
@@ -164,6 +299,6 @@ export function getFryDolchWordForLesson(
   lessonIndex: number,
 ): WordEntry {
   const entries = getFryDolchGradeWords(gradeLevel);
-  const idx = (themeOffset(themeId) + lessonIndex) % entries.length;
+  const idx = (getWorldOffset(themeId) + lessonIndex) % entries.length;
   return entries[idx];
 }
