@@ -1,4 +1,5 @@
 import emojilib from 'emojilib';
+import { normalizeToFullBodyEmoji } from '../components/BeingIcon';
 import { THEME_PACKS, getThemeWordsForGrade } from '../data/themes';
 import { GradeLevel } from '../types/game';
 
@@ -8,7 +9,7 @@ const EMOJI_DATA = emojilib as EmojiLibMap;
 const DEFAULT_FALLBACK_EMOJI = '✨';
 
 export const QUICK_PICK_EMOJIS = [
-  '✨', '🌟', '🌈', '🦄', '🐱', '🐶', '🦉', '🦋',
+  '✨', '🌟', '🌈', '🦄', '🐈', '🐕', '🦉', '🦋',
   '🌸', '🌲', '🚀', '🪐', '🧁', '🍪', '🎨', '🎵',
   '📚', '✏️', '🏰', '💎', '🌊', '☀️', '❄️', '🎈',
 ];
@@ -110,7 +111,7 @@ export function findBestEmojiForWord(word: string): string {
     }
   }
 
-  return bestEmoji;
+  return normalizeToFullBodyEmoji(bestEmoji);
 }
 
 /**

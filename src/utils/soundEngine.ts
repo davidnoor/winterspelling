@@ -184,6 +184,7 @@ class SoundEngine {
   private musicEnabled = true;
   private sfxEnabled = true;
   private isDucked = false;
+  private isPageHidden = false;
   private activeTrack: MusicTrackId = 'home';
   private stepIndex = 0;
   private loopTimer: number | null = null;
@@ -194,8 +195,82 @@ class SoundEngine {
     if (typeof window !== 'undefined') {
       this.musicEnabled = readBoolPref(MUSIC_PREF_KEY, true);
       this.sfxEnabled = readBoolPref(SFX_PREF_KEY, true);
+      this.isPageHidden = typeof document !== 'undefined' ? document.hidden : false;
       this.attachUnlockListeners();
+      this.attachVisibilityListeners();
     }
+  }
+
+  private attachVisibilityListeners() {
+    const suspendForBackground = () => {
+      this.isPageHidden = true;
+      this.stopLoop();
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
+    };
+
+    const resumeFromBackground = () => {
+      this.isPageHidden = false;
+      if (!this.unlocked) return;
+      setBrowserAudioSession('playback');
+      const ctx = this.ctx;
+      if (!ctx) {
+        if (this.musicEnabled && this.loopTimer === null) {
+          this.startLoop();
+        }
+        return;
+      }
+
+      const onRunning = () => {
+        if (!this.isPageHidden && ctx.state === 'running' && this.musicEnabled && this.loopTimer === null) {
+          this.startLoop();
+        }
+      };
+
+      if (ctx.state === 'suspended') {
+        const cleanupGesture = () => {
+          window.removeEventListener('pointerdown', resumeOnGesture);
+          window.removeEventListener('touchend', resumeOnGesture);
+          window.removeEventListener('keydown', resumeOnGesture);
+        };
+        const resumeOnGesture = () => {
+          cleanupGesture();
+          if (this.isPageHidden) return;
+          setBrowserAudioSession('playback');
+          ctx.resume().then(onRunning).catch(() => {});
+        };
+        ctx
+          .resume()
+          .then(() => {
+            if (ctx.state === 'running') {
+              cleanupGesture();
+            }
+            onRunning();
+          })
+          .catch(() => {});
+        // On iOS/iPadOS Safari, resuming after backgrounding can sometimes require a tap
+        window.addEventListener('pointerdown', resumeOnGesture, { passive: true });
+        window.addEventListener('touchend', resumeOnGesture, { passive: true });
+        window.addEventListener('keydown', resumeOnGesture, { passive: true });
+      } else {
+        onRunning();
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        suspendForBackground();
+      } else {
+        resumeFromBackground();
+      }
+    });
+    window.addEventListener('pagehide', suspendForBackground);
+    window.addEventListener('pageshow', () => {
+      if (!document.hidden) {
+        resumeFromBackground();
+      }
+    });
   }
 
   private attachUnlockListeners() {
@@ -295,7 +370,7 @@ class SoundEngine {
       this.noiseBuffer = buf;
     }
 
-    if (this.ctx.state === 'suspended' && this.unlocked) {
+    if (this.ctx.state === 'suspended' && this.unlocked && !this.isPageHidden) {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -405,13 +480,13 @@ class SoundEngine {
   }
 
   private startLoop() {
-    if (this.loopTimer !== null || !this.musicEnabled) return;
+    if (this.loopTimer !== null || !this.musicEnabled || this.isPageHidden) return;
     const track = RICH_TRACKS[this.activeTrack] ?? RICH_TRACKS.home;
     const stepSec = 60 / track.bpm / 2; // eighth-note duration
     const stepMs = Math.round(stepSec * 1000);
 
     const tick = () => {
-      if (!this.musicEnabled) return;
+      if (!this.musicEnabled || this.isPageHidden || (typeof document !== 'undefined' && document.hidden)) return;
       const ctx = this.ensureContext();
       if (!ctx || ctx.state !== 'running') return;
 

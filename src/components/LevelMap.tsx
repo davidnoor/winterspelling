@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { LESSONS_PER_LEVEL, getLessonWords, getWordKey } from '../data/themes';
 import { PlayerState, ThemePack } from '../types/game';
 import { soundEngine } from '../utils/soundEngine';
+import { BeingIcon } from './BeingIcon';
 import { CharacterAvatar } from './CharacterAvatar';
 import { LevelMapArt } from './LevelMapArt';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -144,7 +145,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
             ← All Worlds
           </button>
           <div className="game-theme-title">
-            <span>{theme.icon}</span> {theme.name} · Grade {player.gradeLevel}
+            <BeingIcon icon={theme.icon} size={28} /> {theme.name} · Grade {player.gradeLevel}
           </div>
           <div className="top-bar-right">
             <span className="stat-pill">🗺️ {completedCount}/10 Lessons</span>
@@ -204,7 +205,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                 />
               </svg>
 
-              {/* Scenic theme decorations */}
+              {/* Scenic theme decorations (always full-body beings!) */}
               {DECOR_SPOTS.map((spot, idx) => (
                 <div
                   key={idx}
@@ -212,7 +213,10 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                   style={{ left: spot.x, top: spot.y }}
                   aria-hidden="true"
                 >
-                  {theme.decorations[idx % theme.decorations.length]}
+                  <BeingIcon
+                    icon={theme.decorations[idx % theme.decorations.length]}
+                    size={42}
+                  />
                 </div>
               ))}
 
@@ -295,7 +299,9 @@ export const LevelMap: React.FC<LevelMapProps> = ({
               <p>
                 4 words to practice:{' '}
                 <span className="preview-emojis">
-                  {activeLessonWords.map((w) => w.emoji).join(' ')}
+                  {activeLessonWords.map((w, i) => (
+                    <BeingIcon key={i} icon={w.emoji} size={26} />
+                  ))}
                 </span>
               </p>
             </div>

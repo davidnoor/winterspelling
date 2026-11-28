@@ -4,6 +4,7 @@ import { GRADE_LABELS, LESSONS_PER_LEVEL, getLessonWords, getThemeWordsForGrade,
 import { PlayerState, ThemePack } from '../types/game';
 import { soundEngine } from '../utils/soundEngine';
 import type { SyncStatus } from './AuthModal';
+import { BeingIcon } from './BeingIcon';
 import { CharacterAvatar } from './CharacterAvatar';
 import { SceneBackdrop } from './SceneBackdrop';
 
@@ -181,7 +182,9 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
               <div className="theme-postcard">
                 <SceneBackdrop scene={theme.id} compact />
                 <div className="theme-postcard-overlay">
-                  <span className="theme-icon">{theme.icon}</span>
+                  <span className="theme-icon">
+                    <BeingIcon icon={theme.icon} size={46} />
+                  </span>
                   {isUnlocked ? (
                     <span
                       className="theme-badge"

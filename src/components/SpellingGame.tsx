@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getLessonWords, getReviewWords } from '../data/themes';
 import { DifficultyMode, PlayerState, ThemePack, WordEntry } from '../types/game';
+import { trackEvent } from '../utils/analytics';
 import { playIdleNudge } from '../utils/companionSounds';
 import { soundEngine } from '../utils/soundEngine';
 import { isSpeechSupported, speakMisspelling, speakSentence, speakWord } from '../utils/speech';
+import { BeingIcon } from './BeingIcon';
 import { CelebrationBurst } from './CelebrationBurst';
 import { CharacterAvatar } from './CharacterAvatar';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -193,6 +195,21 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
   const [idleBubble, setIdleBubble] = useState<string | null>(null);
   const [activityTick, setActivityTick] = useState(0);
   const idleNudgeCountRef = useRef(0);
+  const stepStartRef = useRef<number>(Date.now());
+  const lessonStartRef = useRef<number>(Date.now());
+  const usedHintThisStepRef = useRef<boolean>(false);
+
+  // Track lesson start once per session/replay
+  useEffect(() => {
+    lessonStartRef.current = Date.now();
+    trackEvent('lesson_start', {
+      theme: theme.id,
+      lesson: lessonIndex + 1,
+      grade: player.gradeLevel,
+      isCustom: isCustomMode,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [theme.id, lessonIndex, roundKey, isCustomMode]);
 
   const registerActivity = useCallback(() => {
     idleNudgeCountRef.current = 0;
@@ -220,6 +237,8 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
     setFreeSpellCheckedWrong(false);
     setIdleBubble(null);
     idleNudgeCountRef.current = 0;
+    stepStartRef.current = Date.now();
+    usedHintThisStepRef.current = false;
     setHintSecondsLeft(0);
     setShowSentence(false);
     setStatus('playing');
@@ -289,9 +308,18 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
     let repeatInterval: number | undefined;
     const initialTimeout = window.setTimeout(() => {
       const fireNudge = () => {
+        const nudgeNum = idleNudgeCountRef.current + 1;
         const msg = playIdleNudge(player.character.companion, idleNudgeCountRef.current);
         idleNudgeCountRef.current += 1;
         setIdleBubble(msg);
+        trackEvent('idle_nudge', {
+          theme: theme.id,
+          word,
+          mode,
+          companion: player.character.companion,
+          nudgeNumber: nudgeNum,
+          phase: status === 'success' ? 'waiting_next' : 'spelling',
+        });
       };
       fireNudge();
       repeatInterval = window.setInterval(fireNudge, IDLE_NUDGE_REPEAT_MS);
@@ -309,6 +337,17 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
     (attemptRaw: string) => {
       const attempt = attemptRaw.trim().toLowerCase();
       if (!attempt) return;
+      const stepDurationSec = Math.max(1, Math.round((Date.now() - stepStartRef.current) / 1000));
+      trackEvent('word_attempt', {
+        theme: theme.id,
+        word,
+        mode,
+        grade: player.gradeLevel,
+        correct: attempt === word,
+        isReview: currentStep.isReview,
+        usedHint: usedHintThisStepRef.current,
+        durationSec: stepDurationSec,
+      });
       if (attempt === word) {
         const nextStreak = streak + 1;
         const streakBonus = nextStreak >= 3 ? 2 : 0;
@@ -478,12 +517,20 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
   const handleNextStep = useCallback(() => {
     if (stepIndex + 1 >= queue.length) {
       soundEngine.playLessonComplete();
+      trackEvent('lesson_complete', {
+        theme: theme.id,
+        lesson: lessonIndex + 1,
+        grade: player.gradeLevel,
+        isCustom: isCustomMode,
+        starsEarned: lessonStarsEarned,
+        durationSec: Math.max(1, Math.round((Date.now() - lessonStartRef.current) / 1000)),
+      });
       setLessonComplete(true);
     } else {
       soundEngine.playTap();
       setStepIndex((prev) => prev + 1);
     }
-  }, [stepIndex, queue.length]);
+  }, [stepIndex, queue.length, theme.id, lessonIndex, player.gradeLevel, isCustomMode, lessonStarsEarned]);
 
   const handleReplayLesson = () => {
     setLessonComplete(false);
@@ -588,7 +635,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
             <div className="complete-words-grid">
               {sessionWords.map((entry) => (
                 <div key={entry.word} className="complete-word-chip">
-                  <span>{entry.emoji}</span> {entry.word}
+                  <BeingIcon icon={entry.emoji} size={24} /> {entry.word}
                 </div>
               ))}
             </div>
@@ -620,7 +667,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
             {backLabel ?? '← Level Map'}
           </button>
           <div className="game-theme-title">
-            <span>{theme.icon}</span> {titleOverride ?? `Lesson ${lessonIndex + 1}`} · Step {stepIndex + 1} of {queue.length}
+            <BeingIcon icon={theme.icon} size={26} /> {titleOverride ?? `Lesson ${lessonIndex + 1}`} · Step {stepIndex + 1} of {queue.length}
           </div>
           <div className="top-bar-right">
             {streak >= 2 && <span className="streak-pill">🔥 {streak}</span>}
@@ -665,7 +712,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
               <p className="stage-desc">{modeMeta.desc}</p>
             </div>
             <div className="word-emoji-badge" aria-hidden="true">
-              {currentEntry.emoji}
+              <BeingIcon icon={currentEntry.emoji} size={58} />
             </div>
           </div>
 
@@ -675,6 +722,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
               style={{ backgroundColor: theme.palette.accent }}
               onClick={() => {
                 registerActivity();
+                trackEvent('help_used', { type: 'hear_word', theme: theme.id, word, mode });
                 speakWord(word);
               }}
             >
@@ -685,6 +733,7 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
                 className="btn btn-secondary"
                 onClick={() => {
                   registerActivity();
+                  trackEvent('help_used', { type: 'hear_sentence', theme: theme.id, word, mode });
                   const reqId = ++sentenceRequestRef.current;
                   setShowSentence(true);
                   speakSentence(currentEntry.sentence, () => {
@@ -706,6 +755,8 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
                   registerActivity();
                   setHintSecondsLeft((prev) => {
                     if (prev > 0) return 0;
+                    usedHintThisStepRef.current = true;
+                    trackEvent('help_used', { type: 'hint', theme: theme.id, word, mode });
                     soundEngine.playHint();
                     return HINT_DURATION_SECONDS;
                   });

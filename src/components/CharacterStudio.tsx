@@ -10,6 +10,7 @@ import {
   SKIN_TONES,
 } from '../data/character';
 import { CharacterConfig, PlayerState, UnlockableOption } from '../types/game';
+import { trackEvent } from '../utils/analytics';
 import { soundEngine } from '../utils/soundEngine';
 import { CharacterAvatar } from './CharacterAvatar';
 import { CompanionSprite } from './CompanionSprite';
@@ -73,6 +74,11 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({
     const ok = onUnlockItem(option.id, option.cost);
     if (ok) {
       soundEngine.playUnlock();
+      trackEvent('shop_unlock', {
+        itemId: option.id,
+        category: activeCategory,
+        cost: option.cost,
+      });
       onUpdateCharacter({ ...player.character, [activeCategory]: option.id });
       setMood('cheer');
       setNotice(`Unlocked ${option.label}! 🎉`);

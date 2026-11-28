@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { GRADE_LABELS, THEME_PACKS, getThemeWordsForGrade } from '../data/themes';
 import { GradeLevel, PlacementRecord, PlayerState, WordEntry } from '../types/game';
+import { trackEvent } from '../utils/analytics';
 import { soundEngine } from '../utils/soundEngine';
 import { speakSentence, speakWord } from '../utils/speech';
+import { BeingIcon } from './BeingIcon';
 import { CelebrationBurst } from './CelebrationBurst';
 import { CharacterAvatar } from './CharacterAvatar';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -172,6 +174,11 @@ export const PlacementTest: React.FC<PlacementTestProps> = ({
 
   const handleApplyRecommended = () => {
     const correctCount = answers.filter((a) => a.correct).length;
+    trackEvent('placement_complete', {
+      recommendedGrade,
+      correctCount,
+      totalQuestions: TOTAL_QUESTIONS,
+    });
     const record: PlacementRecord = {
       date: new Date().toISOString(),
       grade: recommendedGrade,
@@ -289,7 +296,9 @@ export const PlacementTest: React.FC<PlacementTestProps> = ({
                     Listen carefully and spell the word! Don’t worry if one feels tricky — that just helps find your perfect level.
                   </p>
                 </div>
-                <div className="word-emoji-badge">{currentEntry.emoji}</div>
+                <div className="word-emoji-badge">
+                  <BeingIcon icon={currentEntry.emoji} size={58} />
+                </div>
               </div>
 
               <div className="audio-controls">

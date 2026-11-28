@@ -1617,8 +1617,12 @@ button {
 }
 
 .preview-emojis {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 1.25rem;
-  margin-left: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
 }
 
 .mastered-tag {

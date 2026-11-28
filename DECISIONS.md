@@ -68,6 +68,10 @@ This file records human-made product and technical decisions for **Winter's Spel
 ### 16. Phonetic Pronunciation of Misspellings
 - **Decision:** When a word is misspelled, gently pronounce what the child actually wrote phonetically (`"That says <misspelling>. Try <word>."`) so they can hear how their letters sound compared to the real word.
 
+### 17. Universal Full-Body Beings Rule (Winter's Design Rule)
+- **Decision:** Any being with a head (people, animals, mythical creatures, aliens, robots) must **never** appear as only a floating head — it always renders as a full body (via `CharacterAvatar`, `CompanionSprite`, `BeingIcon`, or full-body Unicode equivalents).
+
+
 
 
 

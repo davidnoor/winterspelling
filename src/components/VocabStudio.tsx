@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getWordKey } from '../data/themes';
 import { PlayerState, WordEntry } from '../types/game';
+import { trackEvent } from '../utils/analytics';
 import { findBestEmojiForWord, searchEmojis } from '../utils/emojiLookup';
 import { soundEngine } from '../utils/soundEngine';
 import {
@@ -9,6 +10,7 @@ import {
   speakText,
   speakWord,
 } from '../utils/speech';
+import { BeingIcon } from './BeingIcon';
 import { CharacterAvatar } from './CharacterAvatar';
 import { SceneBackdrop } from './SceneBackdrop';
 
@@ -168,7 +170,9 @@ export const VocabStudio: React.FC<VocabStudioProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    addValidatedWord(wordInput, sentenceInput, hintInput, emojiInput);
+    if (addValidatedWord(wordInput, sentenceInput, hintInput, emojiInput)) {
+      trackEvent('custom_word_added', { method: 'typed' });
+    }
   };
 
   const handleToggleVoice = () => {
@@ -204,6 +208,7 @@ export const VocabStudio: React.FC<VocabStudioProps> = ({
     if (!selectedCandidate) return;
     const ok = addValidatedWord(selectedCandidate);
     if (ok) {
+      trackEvent('custom_word_added', { method: 'voice' });
       setSpokenCandidates([]);
       setSelectedCandidate(null);
     }
@@ -564,7 +569,7 @@ export const VocabStudio: React.FC<VocabStudioProps> = ({
                           onClick={() => startEditing(entry)}
                           title="Click to edit word or change emoji"
                         >
-                          {entry.emoji}
+                          <BeingIcon icon={entry.emoji} size={32} />
                         </button>
                         <div>
                           <div className="vocab-word-title">

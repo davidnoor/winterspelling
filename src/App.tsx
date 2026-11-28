@@ -29,6 +29,7 @@ import {
   ThemePack,
   WordEntry,
 } from './types/game';
+import { trackEvent } from './utils/analytics';
 import { MusicTrackId, soundEngine } from './utils/soundEngine';
 
 type Screen =
@@ -146,7 +147,7 @@ export const App: React.FC = () => {
     stateStore.save(player);
   }, [player]);
 
-  // Switch procedural background music track based on current screen/world
+  // Switch procedural background music track and log screen time analytics
   useEffect(() => {
     if (screen.type === 'level' || screen.type === 'play') {
       soundEngine.setTrack(screen.themeId as MusicTrackId);
@@ -155,6 +156,25 @@ export const App: React.FC = () => {
     } else {
       soundEngine.setTrack('home');
     }
+
+    const enteredAt = Date.now();
+    const screenProps: Record<string, string | number | boolean> = {
+      screen: screen.type,
+      grade: player.gradeLevel,
+    };
+    if ('themeId' in screen) {
+      screenProps.theme = screen.themeId;
+    }
+    if (screen.type === 'play') {
+      screenProps.lesson = screen.lessonIndex + 1;
+    }
+    trackEvent('screen_view', screenProps);
+
+    return () => {
+      const durationSec = Math.max(1, Math.round((Date.now() - enteredAt) / 1000));
+      trackEvent('screen_exit', { ...screenProps, durationSec });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);
 
   // Listen to Supabase Auth session changes
@@ -466,9 +486,13 @@ export const App: React.FC = () => {
         user={user}
         syncStatus={syncStatus}
         onSelectTheme={(theme) => navigateTo({ type: 'level', themeId: theme.id })}
-        onUnlockTheme={(theme) =>
-          handleUnlockItem(`world:${theme.id}`, theme.unlockCost ?? 0)
-        }
+        onUnlockTheme={(theme) => {
+          const ok = handleUnlockItem(`world:${theme.id}`, theme.unlockCost ?? 0);
+          if (ok) {
+            trackEvent('world_unlocked', { theme: theme.id, cost: theme.unlockCost ?? 0 });
+          }
+          return ok;
+        }}
         onOpenStudio={() => navigateTo({ type: 'studio' })}
         onOpenVocab={() => navigateTo({ type: 'vocab' })}
         onOpenPlacement={() => navigateTo({ type: 'placement' })}
