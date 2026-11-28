@@ -315,51 +315,34 @@ class SoundEngine {
   }
 
   /**
-   * Recovers Web Audio playback after iOS/iPadOS SpeechRecognition releases the microphone.
-   * On iOS/iPadOS, SpeechRecognition switches the tab audio route to PlayAndRecord (quieter);
-   * closing and recreating the AudioContext cleanly restores full Playback volume.
+   * Recovers Web Audio playback after SpeechRecognition releases the microphone.
+   * Keeps the already-unlocked AudioContext alive (never closes/recreates it outside
+   * a user gesture, which would re-lock audio on iPadOS Safari).
    */
   public recoverAfterMic(): void {
-    this.isDucked = false;
-    const isAppleTouch =
-      typeof navigator !== 'undefined' &&
-      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+    const isSpeaking =
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      window.speechSynthesis.speaking;
 
-    if (isAppleTouch && this.ctx) {
-      const oldCtx = this.ctx;
-      const wasLooping = this.loopTimer !== null;
-      this.stopLoop();
-      this.ctx = null;
-      this.musicMaster = null;
-      this.musicDry = null;
-      this.musicWetSend = null;
-      this.sfxGain = null;
-      this.noiseBuffer = null;
-      oldCtx.close().catch(() => {});
-
-      const freshCtx = this.ensureContext();
-      if (freshCtx && this.musicEnabled && (wasLooping || this.unlocked)) {
-        freshCtx
-          .resume()
-          .then(() => {
-            if (this.musicEnabled && this.loopTimer === null) {
-              this.startLoop();
-            }
-          })
-          .catch(() => {});
-      }
-      return;
+    if (!isSpeaking) {
+      this.isDucked = false;
     }
 
     const ctx = this.ensureContext();
     if (!ctx) return;
+
     const restore = () => {
       if (this.musicMaster && this.musicEnabled) {
+        const target = this.isDucked ? 0.14 : 1;
         this.musicMaster.gain.cancelScheduledValues(ctx.currentTime);
-        this.musicMaster.gain.setTargetAtTime(1, ctx.currentTime, 0.12);
+        this.musicMaster.gain.setTargetAtTime(target, ctx.currentTime, 0.1);
+      }
+      if (this.musicEnabled && this.loopTimer === null && ctx.state === 'running') {
+        this.startLoop();
       }
     };
+
     if (ctx.state !== 'running') {
       ctx.resume().then(restore).catch(restore);
     } else {
