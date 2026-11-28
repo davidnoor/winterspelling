@@ -188,7 +188,10 @@ export const VocabStudio: React.FC<VocabStudioProps> = ({
       onCandidates: (candidates) => {
         setSpokenCandidates(candidates);
         setSelectedCandidate(candidates[0]);
-        speakText(`Did you mean ${candidates[0]}?`, 0.92);
+        // Wait briefly for iPadOS/Safari to release the mic session before speaking confirmation
+        window.setTimeout(() => {
+          speakText(`Did you mean ${candidates[0]}?`, 0.92);
+        }, 420);
       },
       onError: (msg) => {
         setError(msg);

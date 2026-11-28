@@ -304,13 +304,34 @@ class SoundEngine {
   }
 
   /**
-   * Smoothly lowers background music while spoken words/sentences play.
+   * Smoothly lowers background music while spoken words/sentences or mic capture play.
    */
   public duckMusic(duck: boolean): void {
     this.isDucked = duck;
     if (!this.ctx || !this.musicMaster || !this.musicEnabled) return;
     const target = duck ? 0.14 : 1;
+    this.musicMaster.gain.cancelScheduledValues(this.ctx.currentTime);
     this.musicMaster.gain.setTargetAtTime(target, this.ctx.currentTime, 0.09);
+  }
+
+  /**
+   * Recovers Web Audio playback after iOS/iPadOS SpeechRecognition releases the microphone.
+   */
+  public recoverAfterMic(): void {
+    this.isDucked = false;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const restore = () => {
+      if (this.musicMaster && this.musicEnabled) {
+        this.musicMaster.gain.cancelScheduledValues(ctx.currentTime);
+        this.musicMaster.gain.setTargetAtTime(1, ctx.currentTime, 0.12);
+      }
+    };
+    if (ctx.state !== 'running') {
+      ctx.resume().then(restore).catch(restore);
+    } else {
+      restore();
+    }
   }
 
   private startLoop() {

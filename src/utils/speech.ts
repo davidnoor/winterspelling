@@ -16,6 +16,8 @@ function getPreferredEnglishLang(): string {
   return 'en-US';
 }
 
+let activeUnduckTimer: number | undefined;
+
 export function speakText(text: string, rate = 0.88, onEnd?: () => void): void {
   if (!isSpeechSupported()) {
     if (onEnd) {
@@ -24,17 +26,35 @@ export function speakText(text: string, rate = 0.88, onEnd?: () => void): void {
     return;
   }
   try {
+    if (activeUnduckTimer !== undefined) {
+      window.clearTimeout(activeUnduckTimer);
+      activeUnduckTimer = undefined;
+    }
     window.speechSynthesis.cancel();
     soundEngine.duckMusic(true);
+
     const utterance = new SpeechSynthesisUtterance(text);
     // Respect the device/OS default voice settings instead of forcing a hardcoded voice
     utterance.lang = getPreferredEnglishLang();
     utterance.rate = rate;
     utterance.pitch = 1.0;
+
+    let done = false;
     const handleDone = () => {
+      if (done) return;
+      done = true;
+      if (activeUnduckTimer !== undefined) {
+        window.clearTimeout(activeUnduckTimer);
+        activeUnduckTimer = undefined;
+      }
       soundEngine.duckMusic(false);
       onEnd?.();
     };
+
+    // Safety fallback in case Safari/iPadOS drops utterance.onend so music never stays stuck ducked
+    const fallbackMs = Math.max(3000, Math.min(9000, text.length * 120));
+    activeUnduckTimer = window.setTimeout(handleDone, fallbackMs);
+
     utterance.onend = handleDone;
     utterance.onerror = handleDone;
     window.speechSynthesis.speak(utterance);
@@ -131,9 +151,14 @@ export function listenForSpokenWord(callbacks: {
     }
     if (!finished) {
       finished = true;
+      // Recover Web Audio after the microphone session closes on iPadOS/iOS
+      window.setTimeout(() => soundEngine.recoverAfterMic(), 250);
       callbacks.onEnd();
     }
   };
+
+  // Duck background music cleanly while listening on the mic
+  soundEngine.duckMusic(true);
 
   // Stop listening automatically if no speech is detected within 10 seconds
   safetyTimer = window.setTimeout(() => {
