@@ -150,20 +150,41 @@ class SoundEngine {
   }
 
   private attachUnlockListeners() {
-    const unlock = () => {
+    const tryUnlock = () => {
       this.unlocked = true;
       const ctx = this.ensureContext();
-      if (ctx && ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
+      if (!ctx) return;
+
+      const onRunning = () => {
+        if (ctx.state === 'running') {
+          if (this.musicEnabled && this.loopTimer === null) {
+            this.startLoop();
+          }
+          window.removeEventListener('pointerdown', tryUnlock);
+          window.removeEventListener('touchend', tryUnlock);
+          window.removeEventListener('click', tryUnlock);
+          window.removeEventListener('keydown', tryUnlock);
+        }
+      };
+
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(onRunning).catch(() => {});
+      } else {
+        onRunning();
       }
-      if (this.musicEnabled && this.loopTimer === null) {
-        this.startLoop();
-      }
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
     };
-    window.addEventListener('pointerdown', unlock, { passive: true });
-    window.addEventListener('keydown', unlock, { passive: true });
+
+    window.addEventListener('pointerdown', tryUnlock, { passive: true });
+    window.addEventListener('touchend', tryUnlock, { passive: true });
+    window.addEventListener('click', tryUnlock, { passive: true });
+    window.addEventListener('keydown', tryUnlock, { passive: true });
+
+    // Also attempt immediate start for browsers/PWAs that permit autoplay
+    const initialCtx = this.ensureContext();
+    if (initialCtx && initialCtx.state === 'running' && this.musicEnabled) {
+      this.unlocked = true;
+      this.startLoop();
+    }
   }
 
   private ensureContext(): AudioContext | null {

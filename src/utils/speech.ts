@@ -123,12 +123,27 @@ export function listenForSpokenWord(callbacks: {
   recognition.maxAlternatives = 4;
 
   let finished = false;
+  let safetyTimer: number | undefined;
   const finish = () => {
+    if (safetyTimer !== undefined) {
+      window.clearTimeout(safetyTimer);
+      safetyTimer = undefined;
+    }
     if (!finished) {
       finished = true;
       callbacks.onEnd();
     }
   };
+
+  // Stop listening automatically if no speech is detected within 10 seconds
+  safetyTimer = window.setTimeout(() => {
+    try {
+      recognition.stop();
+    } catch {
+      // ignore
+    }
+    finish();
+  }, 10000);
 
   recognition.onresult = (event) => {
     const candidates: string[] = [];
@@ -154,11 +169,19 @@ export function listenForSpokenWord(callbacks: {
       }
     }
 
+    // Immediately stop the microphone once we have a result (prevents Safari/iPadOS staying open)
+    try {
+      recognition.stop();
+    } catch {
+      // ignore
+    }
+
     if (candidates.length > 0) {
       callbacks.onCandidates(candidates.slice(0, 4));
     } else {
       callbacks.onError("I didn't catch a word — try saying it clearly!");
     }
+    finish();
   };
 
   recognition.onerror = (event) => {
