@@ -49,7 +49,7 @@ interface BarChord {
 
 interface RichTrack {
   bpm: number;
-  style: 'rhodes' | 'orchestral' | 'folk' | 'space' | 'jazz' | 'lofi';
+  style: 'rhodes' | 'orchestral' | 'folk' | 'woodland' | 'space' | 'jazz' | 'lofi';
   bars: BarChord[];
 }
 
@@ -76,15 +76,15 @@ const RICH_TRACKS: Record<MusicTrackId, RichTrack> = {
       { bass: 45, chord: [57, 60, 64, 67, 71], lead: [72, 76, 81, 79, 0, 76, 72, 0] },
     ],
   },
-  // Whispering Woods: Acoustic fingerstyle guitar + breathy vibrato flute + soft shaker
+  // Whispering Woods: Serene, sun-dappled woodland pads + gentle harp + slow breathy flute (no shaker)
   'nature-pals': {
-    bpm: 102,
-    style: 'folk',
+    bpm: 72,
+    style: 'woodland',
     bars: [
-      { bass: 43, chord: [55, 59, 62, 67], lead: [74, 0, 76, 79, 0, 76, 74, 71] },
-      { bass: 40, chord: [52, 55, 59, 64], lead: [71, 0, 74, 76, 0, 74, 71, 0] },
-      { bass: 48, chord: [55, 60, 62, 64], lead: [72, 0, 74, 76, 79, 0, 76, 74] },
-      { bass: 50, chord: [57, 62, 66, 67], lead: [74, 0, 71, 69, 0, 71, 74, 0] },
+      { bass: 43, chord: [55, 59, 62, 66], lead: [74, 0, 0, 76, 79, 0, 0, 0] },
+      { bass: 40, chord: [52, 55, 59, 62], lead: [76, 0, 0, 74, 71, 0, 0, 0] },
+      { bass: 48, chord: [55, 59, 60, 64], lead: [72, 0, 0, 74, 76, 0, 74, 0] },
+      { bass: 50, chord: [57, 59, 62, 66], lead: [74, 0, 0, 71, 0, 0, 0, 0] },
     ],
   },
   // Cosmic Rocket: Analog detuned synth pads + deep sub-bass + wide echoing nebula arps
@@ -448,6 +448,21 @@ class SoundEngine {
         const lead = bar.lead[beatStep];
         if (lead > 0 && beatStep % 2 === 0) {
           this.playFluteNote(ctx, lead, stepSec * 2.6, 0.024);
+        }
+      } else if (currentTrack.style === 'woodland') {
+        if (beatStep === 0) {
+          this.playPadChord(ctx, bar.chord, barDuration * 1.2, 0.017, 'sine', 950);
+          this.playWarmBass(ctx, bar.bass, barDuration * 1.05, 0.045);
+        }
+        // Unhurried, delicate quarter-note harp plucks
+        if (beatStep % 2 === 0) {
+          const hNote = bar.chord[(beatStep / 2) % bar.chord.length];
+          this.playHarpNote(ctx, hNote, stepSec * 3.8, 0.02);
+        }
+        // Long, soothing breathy flute notes with generous space
+        const lead = bar.lead[beatStep];
+        if (lead > 0) {
+          this.playFluteNote(ctx, lead, stepSec * 4.2, 0.026);
         }
       } else if (currentTrack.style === 'folk') {
         if (beatStep === 0 || beatStep === 4) {
