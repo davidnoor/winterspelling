@@ -21,6 +21,19 @@ export type MusicTrackId =
 const MUSIC_PREF_KEY = 'winters-spelling:music-enabled:v1';
 const SFX_PREF_KEY = 'winters-spelling:sfx-enabled:v1';
 
+type AudioSessionType = 'auto' | 'playback' | 'transient' | 'transient-solo' | 'ambient' | 'play-and-record';
+
+export function setBrowserAudioSession(type: AudioSessionType): void {
+  try {
+    const nav = navigator as Navigator & { audioSession?: { type: AudioSessionType } };
+    if (nav.audioSession) {
+      nav.audioSession.type = type;
+    }
+  } catch {
+    // Ignore on browsers that don't expose navigator.audioSession
+  }
+}
+
 function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
@@ -150,7 +163,9 @@ class SoundEngine {
   }
 
   private attachUnlockListeners() {
+    setBrowserAudioSession('playback');
     const tryUnlock = () => {
+      setBrowserAudioSession('playback');
       this.unlocked = true;
       const ctx = this.ensureContext();
       if (!ctx) return;
@@ -320,6 +335,9 @@ class SoundEngine {
    * a user gesture, which would re-lock audio on iPadOS Safari).
    */
   public recoverAfterMic(): void {
+    // Explicitly restore iPadOS/iOS AVAudioSession from play-and-record back to full-volume playback
+    setBrowserAudioSession('playback');
+
     const isSpeaking =
       typeof window !== 'undefined' &&
       'speechSynthesis' in window &&
@@ -336,7 +354,7 @@ class SoundEngine {
       if (this.musicMaster && this.musicEnabled) {
         const target = this.isDucked ? 0.14 : 1;
         this.musicMaster.gain.cancelScheduledValues(ctx.currentTime);
-        this.musicMaster.gain.setTargetAtTime(target, ctx.currentTime, 0.1);
+        this.musicMaster.gain.setValueAtTime(target, ctx.currentTime);
       }
       if (this.musicEnabled && this.loopTimer === null && ctx.state === 'running') {
         this.startLoop();

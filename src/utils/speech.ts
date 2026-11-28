@@ -1,4 +1,4 @@
-import { soundEngine } from './soundEngine';
+import { setBrowserAudioSession, soundEngine } from './soundEngine';
 
 /**
  * Web Speech API wrapper for pronouncing spelling words and example sentences.
@@ -144,12 +144,20 @@ export function listenForSpokenWord(callbacks: {
 
   let finished = false;
   let recovered = false;
+  let pendingCandidates: string[] | null = null;
   let safetyTimer: number | undefined;
 
-  const recoverAudioOnce = () => {
-    if (recovered) return;
-    recovered = true;
-    window.setTimeout(() => soundEngine.recoverAfterMic(), 200);
+  const recoverAndDeliver = () => {
+    if (!recovered) {
+      recovered = true;
+      setBrowserAudioSession('playback');
+      soundEngine.recoverAfterMic();
+    }
+    if (pendingCandidates) {
+      const list = pendingCandidates;
+      pendingCandidates = null;
+      callbacks.onCandidates(list);
+    }
   };
 
   const finish = () => {
@@ -163,7 +171,20 @@ export function listenForSpokenWord(callbacks: {
     }
   };
 
-  // Duck background music cleanly while listening on the mic
+  // Prime speechSynthesis inside the user's mic-button tap gesture so iPadOS allows
+  // speaking the "Did you mean ...?" confirmation once recognition ends
+  if (isSpeechSupported()) {
+    try {
+      const primer = new SpeechSynthesisUtterance('');
+      primer.volume = 0;
+      window.speechSynthesis.speak(primer);
+    } catch {
+      // ignore
+    }
+  }
+
+  // Switch audio session for recording and duck music cleanly while listening
+  setBrowserAudioSession('play-and-record');
   soundEngine.duckMusic(true);
 
   // Stop listening automatically if no speech is detected within 10 seconds
@@ -174,7 +195,7 @@ export function listenForSpokenWord(callbacks: {
       // ignore
     }
     finish();
-    recoverAudioOnce();
+    recoverAndDeliver();
   }, 10000);
 
   recognition.onresult = (event) => {
@@ -201,19 +222,22 @@ export function listenForSpokenWord(callbacks: {
       }
     }
 
-    // Immediately stop the microphone once we have a result (prevents Safari/iPadOS staying open)
+    if (candidates.length > 0) {
+      pendingCandidates = candidates.slice(0, 4);
+    } else {
+      callbacks.onError("I didn't catch a word — try saying it clearly!");
+    }
+
+    // Stop the microphone immediately; onend will restore playback audioSession and deliver candidates
     try {
       recognition.stop();
     } catch {
       // ignore
     }
-
-    if (candidates.length > 0) {
-      callbacks.onCandidates(candidates.slice(0, 4));
-    } else {
-      callbacks.onError("I didn't catch a word — try saying it clearly!");
-    }
     finish();
+
+    // Fallback in case a browser doesn't fire onend promptly after stop()
+    window.setTimeout(recoverAndDeliver, 350);
   };
 
   recognition.onerror = (event) => {
@@ -225,11 +249,12 @@ export function listenForSpokenWord(callbacks: {
       callbacks.onError('Could not hear that clearly — please try again!');
     }
     finish();
+    recoverAndDeliver();
   };
 
   recognition.onend = () => {
     finish();
-    recoverAudioOnce();
+    recoverAndDeliver();
   };
 
   try {
@@ -237,7 +262,7 @@ export function listenForSpokenWord(callbacks: {
   } catch {
     callbacks.onError('Could not start the microphone — please try again.');
     finish();
-    recoverAudioOnce();
+    recoverAndDeliver();
   }
 
   return () => {
@@ -247,6 +272,6 @@ export function listenForSpokenWord(callbacks: {
       // ignore
     }
     finish();
-    recoverAudioOnce();
+    recoverAndDeliver();
   };
 }
