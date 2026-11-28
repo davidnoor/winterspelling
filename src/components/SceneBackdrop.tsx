@@ -6,6 +6,9 @@ export type SceneId =
   | 'nature-pals'
   | 'space-quest'
   | 'craft-bakery'
+  | 'mythical-skies'
+  | 'coral-cove'
+  | 'dino-valley'
   | 'custom';
 
 interface SceneBackdropProps {
@@ -328,6 +331,169 @@ export const SceneBackdrop: React.FC<SceneBackdropProps> = ({ scene, compact = f
             <rect x="430" y="250" width="16" height="6" rx="3" transform="rotate(-22 430 250)" fill="#38bdf8" />
             <rect x="700" y="310" width="16" height="6" rx="3" transform="rotate(42 700 310)" fill="#10b981" />
             <rect x="1080" y="290" width="16" height="6" rx="3" transform="rotate(-35 1080 290)" fill="#a855f7" />
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (scene === 'mythical-skies') {
+    return (
+      <div className={cls} aria-hidden="true">
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className="scene-svg">
+          <defs>
+            <linearGradient id="mythSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#0284c7" />
+              <stop offset="48%" stopColor="#7dd3fc" />
+              <stop offset="82%" stopColor="#f5d0fe" />
+              <stop offset="100%" stopColor="#fef3c7" />
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="700" fill="url(#mythSky)" />
+
+          {/* Glowing golden sun & rainbow bridge */}
+          <circle cx="230" cy="145" r="76" fill="#fef08a" opacity="0.35" />
+          <circle cx="230" cy="145" r="44" fill="#fef9c3" />
+          <path d="M260 520 A420 340 0 0 1 1020 460" fill="none" stroke="#f9a8d4" strokeWidth="18" opacity="0.55" />
+          <path d="M280 520 A400 320 0 0 1 1000 460" fill="none" stroke="#fde047" strokeWidth="18" opacity="0.55" />
+          <path d="M300 520 A380 300 0 0 1 980 460" fill="none" stroke="#7dd3fc" strokeWidth="18" opacity="0.55" />
+
+          {/* Floating Cloud Island with Golden Sky Temple */}
+          <g transform="translate(800, 175)" className="anim-float-firefly">
+            {/* Island underside rock */}
+            <polygon points="45,120 215,120 155,215 95,215" fill="#c084fc" opacity="0.7" />
+            {/* Waterfall pouring into mist */}
+            <rect x="118" y="115" width="22" height="175" rx="10" fill="#bae6fd" opacity="0.7" />
+            {/* Lush top island */}
+            <ellipse cx="130" cy="116" rx="105" ry="28" fill="#6ee7b7" />
+            {/* Golden Marble Sky Temple */}
+            <rect x="74" y="54" width="112" height="58" rx="4" fill="#fef9c3" />
+            <polygon points="62,56 130,14 198,56" fill="#f59e0b" />
+            <rect x="88" y="64" width="12" height="44" fill="#fde68a" />
+            <rect x="124" y="64" width="12" height="44" fill="#fde68a" />
+            <rect x="160" y="64" width="12" height="44" fill="#fde68a" />
+          </g>
+
+          {/* Left Floating Cloud Island */}
+          <g transform="translate(80, 320)" className="anim-float-firefly-2">
+            <polygon points="25,65 155,65 110,130 65,130" fill="#a78bfa" opacity="0.6" />
+            <ellipse cx="90" cy="60" rx="82" ry="22" fill="#86efac" />
+            <circle cx="65" cy="36" r="20" fill="#f472b6" />
+            <rect x="61" y="48" width="8" height="14" fill="#78350f" />
+          </g>
+
+          {/* Billowing sea of clouds */}
+          <g fill="#ffffff" opacity="0.88" className="anim-drift-slow">
+            <ellipse cx="220" cy="610" rx="180" ry="62" />
+            <ellipse cx="540" cy="635" rx="220" ry="68" />
+            <ellipse cx="920" cy="615" rx="230" ry="70" />
+            <ellipse cx="1140" cy="640" rx="150" ry="56" />
+          </g>
+
+          {/* Twinkling sky stars */}
+          <g fill="#fef9c3">
+            <text x="480" y="110" fontSize="22" className="anim-twinkle">✦</text>
+            <text x="690" y="95" fontSize="18" className="anim-twinkle-delay">★</text>
+            <text x="1080" y="140" fontSize="20" className="anim-twinkle">✦</text>
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (scene === 'coral-cove') {
+    return (
+      <div className={cls} aria-hidden="true">
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className="scene-svg">
+          <defs>
+            <linearGradient id="oceanBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#06b6d4" />
+              <stop offset="48%" stopColor="#0284c7" />
+              <stop offset="100%" stopColor="#1e3a8a" />
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="700" fill="url(#oceanBg)" />
+
+          {/* Shimmering sunbeams from surface */}
+          <polygon points="200,0 380,0 560,700 280,700" fill="#cffafe" opacity="0.14" />
+          <polygon points="620,0 820,0 1020,700 720,700" fill="#cffafe" opacity="0.12" />
+
+          {/* Rising silver bubbles */}
+          <g fill="none" stroke="#e0f2fe" strokeWidth="3" opacity="0.65">
+            <circle cx="160" cy="360" r="14" className="anim-float-firefly" />
+            <circle cx="195" cy="240" r="9" className="anim-float-firefly-2" />
+            <circle cx="880" cy="320" r="16" className="anim-float-firefly" />
+            <circle cx="930" cy="210" r="10" className="anim-float-firefly-2" />
+            <circle cx="520" cy="290" r="11" className="anim-float-firefly" />
+          </g>
+
+          {/* Distant Pearl Palace silhouette */}
+          <g transform="translate(820, 320)" opacity="0.82">
+            <rect x="40" y="85" width="130" height="125" rx="6" fill="#67e8f9" />
+            <circle cx="105" cy="70" r="46" fill="#a5f3fc" />
+            <circle cx="48" cy="95" r="28" fill="#cffafe" />
+            <circle cx="162" cy="95" r="28" fill="#cffafe" />
+            <path d="M84 210 L84 152 Q105 130 126 152 L126 210 Z" fill="#fef08a" opacity="0.85" />
+          </g>
+
+          {/* Sandy seafloor & coral reefs */}
+          <path d="M0 545 Q300 480 620 555 T1200 520 L1200 700 L0 700 Z" fill="#0e7490" opacity="0.7" />
+          <path d="M0 600 Q320 555 680 610 T1200 580 L1200 700 L0 700 Z" fill="#fde68a" opacity="0.88" />
+
+          {/* Swaying kelp & coral branches */}
+          <g fill="none" strokeLinecap="round">
+            <path d="M110 640 Q85 550 120 460 T105 330" stroke="#10b981" strokeWidth="18" opacity="0.8" />
+            <path d="M165 650 Q190 565 155 480 T175 375" stroke="#34d399" strokeWidth="14" opacity="0.75" />
+            <path d="M1040 640 Q1010 560 1050 480" stroke="#f472b6" strokeWidth="18" />
+            <path d="M1040 570 Q1085 535 1100 495" stroke="#fb7185" strokeWidth="14" />
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (scene === 'dino-valley') {
+    return (
+      <div className={cls} aria-hidden="true">
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className="scene-svg">
+          <defs>
+            <linearGradient id="dinoSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f59e0b" />
+              <stop offset="48%" stopColor="#fde68a" />
+              <stop offset="100%" stopColor="#bbf7d0" />
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="700" fill="url(#dinoSky)" />
+
+          {/* Warm prehistoric sun */}
+          <circle cx="240" cy="140" r="82" fill="#fef08a" opacity="0.45" />
+          <circle cx="240" cy="140" r="48" fill="#fef9c3" />
+
+          {/* Towering Smoking Volcano */}
+          <g transform="translate(760, 175)">
+            <ellipse cx="150" cy="-10" rx="70" ry="26" fill="#e2e8f0" opacity="0.7" className="anim-drift-slow" />
+            <ellipse cx="185" cy="-32" rx="48" ry="20" fill="#cbd5e1" opacity="0.6" className="anim-drift-slow" />
+            <polygon points="0,360 112,45 188,45 300,360" fill="#78350f" />
+            <polygon points="112,45 188,45 170,88 150,65 130,92" fill="#f97316" />
+          </g>
+
+          {/* Distant jungle ridges */}
+          <path d="M0 495 Q280 390 580 480 T1200 450 L1200 700 L0 700 Z" fill="#16a34a" opacity="0.72" />
+          <path d="M0 570 Q320 510 680 580 T1200 550 L1200 700 L0 700 Z" fill="#15803d" />
+
+          {/* Giant prehistoric palm trees */}
+          <g>
+            <path d="M120 620 Q135 500 155 410" fill="none" stroke="#78350f" strokeWidth="18" strokeLinecap="round" />
+            <path d="M155 410 Q85 385 55 435" fill="none" stroke="#22c55e" strokeWidth="14" strokeLinecap="round" />
+            <path d="M155 410 Q140 345 195 340" fill="none" stroke="#16a34a" strokeWidth="14" strokeLinecap="round" />
+            <path d="M155 410 Q215 390 245 435" fill="none" stroke="#22c55e" strokeWidth="14" strokeLinecap="round" />
+          </g>
+
+          {/* Floating warm pollen / volcanic sparkles */}
+          <g fill="#fef08a">
+            <circle cx="420" cy="390" r="4.5" className="anim-float-firefly" />
+            <circle cx="670" cy="340" r="4" className="anim-float-firefly-2" />
+            <circle cx="1040" cy="360" r="4.5" className="anim-float-firefly" />
           </g>
         </svg>
       </div>

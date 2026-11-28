@@ -1,7 +1,11 @@
 import { GradeLevel, ThemePack, WordEntry } from '../types/game';
+import { CORAL_COVE_GRADES } from './words/coralCove';
 import { COZY_MAGIC_GRADES } from './words/cozyMagic';
 import { CRAFT_BAKERY_GRADES } from './words/craftBakery';
-import { ExtraGradeBanks, toWordEntries } from './words/helpers';
+import { DINO_VALLEY_GRADES } from './words/dinoValley';
+import { getFryDolchWordForLesson } from './words/fryDolch';
+import { ExtraGradeBanks, RawWordTuple, toWordEntries } from './words/helpers';
+import { MYTHICAL_SKIES_GRADES } from './words/mythicalSkies';
 import { NATURE_PALS_GRADES } from './words/naturePals';
 import { SPACE_QUEST_GRADES } from './words/spaceQuest';
 
@@ -13,6 +17,12 @@ const EXTRA_GRADE_BANKS: Record<string, ExtraGradeBanks> = {
   'nature-pals': NATURE_PALS_GRADES,
   'space-quest': SPACE_QUEST_GRADES,
   'craft-bakery': CRAFT_BAKERY_GRADES,
+};
+
+const FULL_GRADE_BANKS: Record<string, Record<GradeLevel, RawWordTuple[]>> = {
+  'mythical-skies': MYTHICAL_SKIES_GRADES,
+  'coral-cove': CORAL_COVE_GRADES,
+  'dino-valley': DINO_VALLEY_GRADES,
 };
 
 export const GRADE_LABELS: Record<GradeLevel, { short: string; desc: string }> = {
@@ -304,6 +314,60 @@ export const THEME_PACKS: ThemePack[] = [
       { word: 'paintbrush', sentence: 'She dipped her soft paintbrush into sparkly blue paint.', hint: 'Paint + brush!', emoji: '🖌️' },
     ],
   },
+  {
+    id: 'mythical-skies',
+    name: 'Mythical Skies',
+    subtitle: 'Winged creatures, floating cloud islands & sky realms',
+    icon: '🪽',
+    unlockCost: 300,
+    decorations: ['🪽', '🦄', '🔥', '☁️', '🌈', '🏛️', '⛵', '✨'],
+    palette: {
+      bgFrom: '#e0f2fe',
+      bgTo: '#fae8ff',
+      accent: '#0284c7',
+      accentDark: '#0369a1',
+      cardBg: '#ffffff',
+      badgeBg: '#e0f2fe',
+      pathColor: '#7dd3fc',
+    },
+    words: toWordEntries(MYTHICAL_SKIES_GRADES[3]),
+  },
+  {
+    id: 'coral-cove',
+    name: 'Coral Cove',
+    subtitle: 'Mermaids, glowing reefs & sunken pearl palaces',
+    icon: '🧜‍♀️',
+    unlockCost: 500,
+    decorations: ['🧜‍♀️', '🐠', '🐚', '🐙', '🪼', '🪸', '🐬', '💎'],
+    palette: {
+      bgFrom: '#ccfbf1',
+      bgTo: '#dbeafe',
+      accent: '#0891b2',
+      accentDark: '#155e75',
+      cardBg: '#ffffff',
+      badgeBg: '#cffafe',
+      pathColor: '#67e8f9',
+    },
+    words: toWordEntries(CORAL_COVE_GRADES[3]),
+  },
+  {
+    id: 'dino-valley',
+    name: 'Dino Valley',
+    subtitle: 'Prehistoric jungles, friendly dinos & glowing volcanoes',
+    icon: '🦕',
+    unlockCost: 750,
+    decorations: ['🦕', '🦖', '🌋', '🌴', '🦴', '🥚', '🌿', '🪨'],
+    palette: {
+      bgFrom: '#fef9c3',
+      bgTo: '#dcfce7',
+      accent: '#d97706',
+      accentDark: '#92400e',
+      cardBg: '#ffffff',
+      badgeBg: '#fef3c7',
+      pathColor: '#fcd34d',
+    },
+    words: toWordEntries(DINO_VALLEY_GRADES[3]),
+  },
 ];
 
 export function getWordKey(
@@ -318,7 +382,11 @@ export function getWordKey(
   return `${themeId}:g${gradeLevel}:${word.toLowerCase()}`;
 }
 
-export function getThemeWordsForGrade(theme: ThemePack, gradeLevel: GradeLevel): WordEntry[] {
+function getRawThemedWordsForGrade(theme: ThemePack, gradeLevel: GradeLevel): WordEntry[] {
+  const fullBank = FULL_GRADE_BANKS[theme.id];
+  if (fullBank) {
+    return toWordEntries(fullBank[gradeLevel] ?? fullBank[3]);
+  }
   if (gradeLevel === 3) return theme.words;
   const banks = EXTRA_GRADE_BANKS[theme.id];
   if (!banks) return theme.words;
@@ -326,14 +394,31 @@ export function getThemeWordsForGrade(theme: ThemePack, gradeLevel: GradeLevel):
   return raw ? toWordEntries(raw) : theme.words;
 }
 
+/**
+ * Returns the 4 words for a specific lesson (0..9) in a theme at the given grade:
+ * 3 themed words + 1 curated Fry/Dolch high-frequency sight word!
+ */
 export function getLessonWords(
   theme: ThemePack,
   lessonIndex: number,
   gradeLevel: GradeLevel = 3,
 ): WordEntry[] {
-  const words = getThemeWordsForGrade(theme, gradeLevel);
-  const start = lessonIndex * WORDS_PER_LESSON;
-  return words.slice(start, start + WORDS_PER_LESSON);
+  const themedPool = getRawThemedWordsForGrade(theme, gradeLevel);
+  const start = lessonIndex * 3;
+  const themedSlice = themedPool.slice(start, start + 3);
+  const sightWord = getFryDolchWordForLesson(theme.id, gradeLevel, lessonIndex);
+  return [...themedSlice, sightWord];
+}
+
+/**
+ * Returns all 40 words (10 lessons x 4 words, including Fry/Dolch sight words) for a theme & grade.
+ */
+export function getThemeWordsForGrade(theme: ThemePack, gradeLevel: GradeLevel): WordEntry[] {
+  const all: WordEntry[] = [];
+  for (let i = 0; i < LESSONS_PER_LEVEL; i++) {
+    all.push(...getLessonWords(theme, i, gradeLevel));
+  }
+  return all;
 }
 
 /**

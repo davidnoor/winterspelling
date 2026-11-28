@@ -323,6 +323,144 @@ export const LevelMapArt: React.FC<LevelMapArtProps> = ({ themeId }) => {
     );
   }
 
+  if (themeId === 'mythical-skies') {
+    return (
+      <svg className="map-art-svg" viewBox="0 0 1000 410" width={1000} height={410} aria-hidden="true">
+        <defs>
+          <linearGradient id="mMythBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0284c7" />
+            <stop offset="52%" stopColor="#bae6fd" />
+            <stop offset="100%" stopColor="#fae8ff" />
+          </linearGradient>
+        </defs>
+        <rect width="1000" height="410" fill="url(#mMythBg)" />
+        {/* Rainbow bridge arc */}
+        <path d="M120 350 A380 280 0 0 1 880 350" fill="none" stroke="#f9a8d4" strokeWidth="16" opacity="0.5" />
+        <path d="M138 350 A362 262 0 0 1 862 350" fill="none" stroke="#fde047" strokeWidth="16" opacity="0.5" />
+        <path d="M156 350 A344 244 0 0 1 844 350" fill="none" stroke="#38bdf8" strokeWidth="16" opacity="0.45" />
+        {/* Floating Cloud Islands */}
+        <g transform="translate(80, 315)">
+          <polygon points="15,28 95,28 68,68 42,68" fill="#a78bfa" opacity="0.7" />
+          <ellipse cx="55" cy="24" rx="50" ry="15" fill="#6ee7b7" />
+        </g>
+        <g transform="translate(465, 318)">
+          <polygon points="15,28 105,28 74,72 46,72" fill="#c084fc" opacity="0.65" />
+          <ellipse cx="60" cy="24" rx="56" ry="16" fill="#86efac" />
+          <rect x="52" y="24" width="14" height="65" rx="6" fill="#7dd3fc" opacity="0.75" />
+        </g>
+        {/* Flying Skyship near Lesson 4 */}
+        <g transform="translate(385, 68)" className="anim-float-firefly">
+          <path d="M10 38 Q42 54 74 38 L64 26 L20 26 Z" fill="#92400e" />
+          <line x1="42" y1="26" x2="42" y2="2" stroke="#78350f" strokeWidth="3" />
+          <path d="M42 4 Q66 14 42 24 Z" fill="#f472b6" />
+          <path d="M40 8 Q20 15 40 23 Z" fill="#fef08a" />
+        </g>
+        {/* Golden Sun Temple at Lesson 10 */}
+        <g transform="translate(870, 36)">
+          <ellipse cx="58" cy="108" rx="64" ry="18" fill="#ffffff" opacity="0.9" />
+          <rect x="20" y="54" width="76" height="48" rx="4" fill="#fef9c3" />
+          <polygon points="10,56 58,20 106,56" fill="#f59e0b" />
+          <rect x="30" y="62" width="9" height="36" fill="#fde68a" />
+          <rect x="54" y="62" width="9" height="36" fill="#fde68a" />
+          <rect x="78" y="62" width="9" height="36" fill="#fde68a" />
+        </g>
+        {/* Fluffy clouds */}
+        <g fill="#ffffff" opacity="0.88" className="anim-drift-slow">
+          <ellipse cx="140" cy="60" rx="54" ry="18" />
+          <ellipse cx="645" cy="56" rx="58" ry="18" />
+          <ellipse cx="780" cy="348" rx="70" ry="22" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (themeId === 'coral-cove') {
+    return (
+      <svg className="map-art-svg" viewBox="0 0 1000 410" width={1000} height={410} aria-hidden="true">
+        <defs>
+          <linearGradient id="mCoralBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#06b6d4" />
+            <stop offset="55%" stopColor="#0284c7" />
+            <stop offset="100%" stopColor="#1e3a8a" />
+          </linearGradient>
+        </defs>
+        <rect width="1000" height="410" fill="url(#mCoralBg)" />
+        {/* Sunbeams */}
+        <polygon points="140,0 260,0 380,410 190,410" fill="#cffafe" opacity="0.14" />
+        <polygon points="560,0 700,0 840,410 620,410" fill="#cffafe" opacity="0.12" />
+        {/* Sandy reef floor */}
+        <path d="M0 325 Q260 285 520 335 T1000 310 L1000 410 L0 410 Z" fill="#fde68a" opacity="0.85" />
+        {/* Kelp forests */}
+        <g fill="none" strokeLinecap="round">
+          <path d="M55 375 Q40 310 65 250 T55 160" stroke="#10b981" strokeWidth="12" opacity="0.85" />
+          <path d="M90 385 Q105 320 85 265" stroke="#34d399" strokeWidth="10" opacity="0.8" />
+          <path d="M540 380 Q525 320 550 265" stroke="#10b981" strokeWidth="11" opacity="0.8" />
+        </g>
+        {/* Pink coral reef clusters */}
+        <g fill="none" strokeLinecap="round">
+          <path d="M210 365 Q195 325 215 295" stroke="#f472b6" strokeWidth="12" />
+          <path d="M210 335 Q235 315 242 295" stroke="#fb7185" strokeWidth="9" />
+          <path d="M775 360 Q760 320 785 290" stroke="#fb923c" strokeWidth="12" />
+        </g>
+        {/* Pearl Palace at Lesson 10 */}
+        <g transform="translate(875, 36)">
+          <rect x="20" y="54" width="76" height="62" rx="6" fill="#a5f3fc" />
+          <circle cx="58" cy="46" r="28" fill="#cffafe" />
+          <circle cx="24" cy="60" r="16" fill="#67e8f9" />
+          <circle cx="92" cy="60" r="16" fill="#67e8f9" />
+          <path d="M46 116 L46 82 Q58 70 70 82 L70 116 Z" fill="#fef08a" />
+        </g>
+        {/* Rising bubbles */}
+        <g fill="none" stroke="#e0f2fe" strokeWidth="2.5" opacity="0.75">
+          <circle cx="310" cy="115" r="9" className="anim-float-firefly" />
+          <circle cx="485" cy="95" r="7" className="anim-float-firefly-2" />
+          <circle cx="675" cy="120" r="10" className="anim-float-firefly" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (themeId === 'dino-valley') {
+    return (
+      <svg className="map-art-svg" viewBox="0 0 1000 410" width={1000} height={410} aria-hidden="true">
+        <defs>
+          <linearGradient id="mDinoBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="45%" stopColor="#fef08a" />
+            <stop offset="100%" stopColor="#86efac" />
+          </linearGradient>
+        </defs>
+        <rect width="1000" height="410" fill="url(#mDinoBg)" />
+        {/* Jungle hills */}
+        <path d="M0 175 Q260 120 520 175 T1000 155 L1000 410 L0 410 Z" fill="#4ade80" opacity="0.72" />
+        <path d="M0 295 Q280 255 560 305 T1000 280 L1000 410 L0 410 Z" fill="#16a34a" opacity="0.72" />
+        {/* Smoking Volcano at Lesson 10 */}
+        <g transform="translate(840, 26)">
+          <ellipse cx="75" cy="4" rx="38" ry="14" fill="#e2e8f0" opacity="0.78" className="anim-drift-slow" />
+          <polygon points="8,145 55,28 95,28 142,145" fill="#78350f" />
+          <polygon points="55,28 95,28 86,50 75,38 64,52" fill="#f97316" />
+        </g>
+        {/* Prehistoric Lagoon near Lesson 5 */}
+        <ellipse cx="485" cy="340" rx="76" ry="24" fill="#38bdf8" opacity="0.82" />
+        {/* Giant Palm Trees & Ferns */}
+        <g>
+          <path d="M90 365 Q100 315 112 280" fill="none" stroke="#78350f" strokeWidth="10" strokeLinecap="round" />
+          <path d="M112 280 Q80 268 68 292" fill="none" stroke="#15803d" strokeWidth="8" strokeLinecap="round" />
+          <path d="M112 280 Q145 272 156 296" fill="none" stroke="#15803d" strokeWidth="8" strokeLinecap="round" />
+          <path d="M760 360 Q750 312 738 282" fill="none" stroke="#78350f" strokeWidth="10" strokeLinecap="round" />
+          <path d="M738 282 Q705 272 695 294" fill="none" stroke="#15803d" strokeWidth="8" strokeLinecap="round" />
+          <path d="M738 282 Q770 274 780 296" fill="none" stroke="#15803d" strokeWidth="8" strokeLinecap="round" />
+        </g>
+        {/* Giant Dino Egg Nest near Lesson 3 */}
+        <g transform="translate(215, 342)">
+          <ellipse cx="0" cy="10" rx="28" ry="10" fill="#a16207" />
+          <ellipse cx="-9" cy="0" rx="9" ry="12" fill="#fef3c7" />
+          <ellipse cx="8" cy="1" rx="9" ry="11" fill="#fde68a" />
+        </g>
+      </svg>
+    );
+  }
+
   // craft-bakery (Cupcake Studio Map)
   return (
     <svg

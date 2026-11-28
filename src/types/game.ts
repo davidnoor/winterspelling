@@ -42,6 +42,7 @@ export interface ThemePack {
   name: string;
   subtitle: string;
   icon: string;
+  unlockCost?: number; // Stars required to unlock this world (0 / undefined = free starter world)
   decorations: string[]; // scenic emojis placed along the level map
   palette: ThemePalette;
   words: WordEntry[]; // 40 words = 10 lessons of 4 words

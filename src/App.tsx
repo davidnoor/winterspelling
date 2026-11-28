@@ -461,6 +461,9 @@ export const App: React.FC = () => {
         user={user}
         syncStatus={syncStatus}
         onSelectTheme={(theme) => navigateTo({ type: 'level', themeId: theme.id })}
+        onUnlockTheme={(theme) =>
+          handleUnlockItem(`world:${theme.id}`, theme.unlockCost ?? 0)
+        }
         onOpenStudio={() => navigateTo({ type: 'studio' })}
         onOpenVocab={() => navigateTo({ type: 'vocab' })}
         onOpenPlacement={() => navigateTo({ type: 'placement' })}

@@ -366,6 +366,47 @@ button {
   filter: grayscale(0.4);
 }
 
+.theme-card.theme-locked .theme-postcard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.22);
+  z-index: 1;
+}
+
+.theme-locked-badge {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 2px solid #fbbf24;
+}
+
+.btn-unlock-world {
+  width: 100%;
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #92400e, 0 8px 16px rgba(180, 83, 9, 0.25);
+}
+
+.btn-unlock-world:hover {
+  filter: brightness(1.06);
+}
+
+.btn-unlock-world:active {
+  box-shadow: 0 2px 0 #92400e;
+}
+
+.unlock-world-banner {
+  background: #fef3c7;
+  border: 2.5px solid #fbbf24;
+  color: #92400e;
+  border-radius: 18px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
 .theme-card-top {
   display: flex;
   align-items: center;
@@ -704,11 +745,11 @@ button {
 /* Spelling Game */
 .game-page {
   min-height: 100vh;
-  padding: 20px 16px 40px;
+  padding: 16px 14px 72px;
 }
 
 .game-inner {
-  max-width: 780px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 
@@ -757,11 +798,15 @@ button {
 }
 
 .game-card {
-  padding: 24px;
+  padding: 22px 26px 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 18px;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.72);
 }
 
 .game-header-row {
@@ -839,17 +884,17 @@ button {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin: 6px 0;
+  gap: 12px;
+  margin: 8px 0;
 }
 
 .letter-slot {
-  width: 54px;
-  height: 62px;
-  border-radius: 16px;
-  background: #f8fafc;
-  border: 3px dashed #cbd5e1;
-  font-size: 1.75rem;
+  width: 66px;
+  height: 76px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 3px dashed #94a3b8;
+  font-size: 2.15rem;
   font-weight: 900;
   color: #1e293b;
   display: flex;
@@ -1009,29 +1054,29 @@ button {
 
 .touch-keyboard {
   width: 100%;
-  max-width: 640px;
+  max-width: 960px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 6px;
+  gap: 10px;
+  margin-top: 8px;
 }
 
 .kb-row {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 9px;
 }
 
 .kb-key {
   position: relative;
   flex: 1;
-  max-width: 56px;
-  height: 50px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 2px solid #cbd5e1;
-  box-shadow: 0 3px 0 #cbd5e1;
-  font-size: 1.15rem;
+  max-width: 86px;
+  height: 68px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #cbd5e1;
+  box-shadow: 0 4px 0 #cbd5e1;
+  font-size: 1.55rem;
   font-weight: 800;
   color: #1e293b;
   transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease;
@@ -1044,13 +1089,13 @@ button {
 
 .kb-key.kb-lit {
   background: #ffffff;
-  border-width: 2.5px;
-  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.15);
+  border-width: 3px;
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16);
 }
 
 .kb-key.kb-greyed {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
+  background: rgba(226, 232, 240, 0.78);
+  border-color: rgba(203, 213, 225, 0.8);
   color: #94a3b8;
   box-shadow: none;
   opacity: 0.48;
@@ -1059,24 +1104,24 @@ button {
 
 .kb-count {
   position: absolute;
-  top: -6px;
-  right: -5px;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 4px;
+  top: -7px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
   border-radius: 999px;
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.22);
 }
 
 .kb-action {
-  max-width: 72px;
-  background: #f1f5f9;
+  max-width: 112px;
+  background: rgba(241, 245, 249, 0.94);
 }
 
 .lesson-progress-bar {
@@ -1138,22 +1183,22 @@ button {
 /* Free Spell (No Blanks) */
 .free-spell-area {
   width: 100%;
-  max-width: 520px;
+  max-width: 680px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  margin: 6px 0;
+  margin: 8px 0;
 }
 
 .free-spell-box {
   width: 100%;
-  min-height: 68px;
-  padding: 12px 20px;
-  border-radius: 18px;
-  background: #ffffff;
+  min-height: 78px;
+  padding: 14px 24px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
   border: 3px solid #8b5cf6;
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1171,7 +1216,7 @@ button {
 }
 
 .free-spell-letters {
-  font-size: 1.9rem;
+  font-size: 2.25rem;
   font-weight: 900;
   letter-spacing: 0.14em;
 }
@@ -2238,6 +2283,20 @@ button {
   color: #92400e;
 }
 
+@media (max-width: 720px) {
+  .game-card {
+    padding: 16px 14px 20px;
+  }
+  .kb-row {
+    gap: 6px;
+  }
+  .kb-key {
+    height: 54px;
+    font-size: 1.2rem;
+    border-radius: 12px;
+  }
+}
+
 @media (max-width: 540px) {
   .letter-slot {
     width: 44px;
@@ -2249,8 +2308,11 @@ button {
     height: 50px;
     font-size: 1.35rem;
   }
+  .kb-row {
+    gap: 4px;
+  }
   .kb-key {
-    height: 44px;
+    height: 46px;
     font-size: 1rem;
   }
 }

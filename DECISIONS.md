@@ -61,6 +61,11 @@ This file records human-made product and technical decisions for **Winter's Spel
 ### 14. Deterministic Emoji Matching & Custom Word Editing
 - **Decision:** Use the deterministic Unicode keyword library `emojilib` (combined with our built-in 960-word dictionary) to automatically pick accurate emojis for newly added custom words — instant, offline-friendly, and zero API dependencies. Also allow editing existing custom words (word, emoji via searchable picker, example sentence, and hint) directly in **My Word List**.
 
+### 15. More Worlds (Mythical Skies, Coral Cove, Dino Valley) & Fry/Dolch Sight Word Integration
+- **Decision:** Add three new full worlds — **Mythical Skies** (Winter's idea: mythical creatures & floating sky realms, unlockable for 300 ⭐), **Coral Cove** (undersea reef & mermaids, unlockable for 500 ⭐), and **Dino Valley** (prehistoric jungle & dinosaurs, unlockable for 750 ⭐) — each with custom illustrated backdrops, adventure-map art, music, and Grades 1–6 words.
+- **Fry & Dolch Integration:** Blend 1 grade-appropriate Fry/Dolch high-frequency sight word into every 4-word lesson (3 themed words + 1 Fry/Dolch word) across all 7 worlds and all 6 grade levels.
+
+
 
 
 

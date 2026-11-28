@@ -2,6 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import React, { useState } from 'react';
 import { GRADE_LABELS, LESSONS_PER_LEVEL, getLessonWords, getThemeWordsForGrade, getWordKey } from '../data/themes';
 import { PlayerState, ThemePack } from '../types/game';
+import { soundEngine } from '../utils/soundEngine';
 import type { SyncStatus } from './AuthModal';
 import { CharacterAvatar } from './CharacterAvatar';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -12,6 +13,7 @@ interface ThemeMapProps {
   user: User | null;
   syncStatus: SyncStatus;
   onSelectTheme: (theme: ThemePack) => void;
+  onUnlockTheme: (theme: ThemePack) => boolean;
   onOpenStudio: () => void;
   onOpenVocab: () => void;
   onOpenPlacement: () => void;
@@ -25,6 +27,7 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
   user,
   syncStatus,
   onSelectTheme,
+  onUnlockTheme,
   onOpenStudio,
   onOpenVocab,
   onOpenPlacement,
@@ -32,6 +35,7 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
   onToggleThemeVisibility,
 }) => {
   const [manageMode, setManageMode] = useState(false);
+  const [unlockNotice, setUnlockNotice] = useState<string | null>(null);
 
   const visibleThemes = manageMode
     ? themes
@@ -119,32 +123,60 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
         </div>
       )}
 
+      {unlockNotice && <div className="unlock-world-banner">{unlockNotice}</div>}
+
       <section className="theme-grid">
         {visibleThemes.map((theme) => {
           const stats = getThemeStats(theme);
           const isHidden = player.hiddenThemeIds.includes(theme.id);
+          const unlockCost = theme.unlockCost ?? 0;
+          const isUnlocked =
+            unlockCost === 0 || player.unlockedItems.includes(`world:${theme.id}`);
+
+          const handleUnlockClick = () => {
+            if (player.stars < unlockCost) {
+              soundEngine.playLocked();
+              setUnlockNotice(
+                `Earn ${unlockCost - player.stars} more ⭐ to unlock ${theme.name}!`,
+              );
+              window.setTimeout(() => setUnlockNotice(null), 3000);
+              return;
+            }
+            const ok = onUnlockTheme(theme);
+            if (ok) {
+              soundEngine.playUnlock();
+              setUnlockNotice(`🎉 Unlocked ${theme.name}! Click Open Level Map to explore!`);
+              window.setTimeout(() => setUnlockNotice(null), 3500);
+            }
+          };
 
           return (
             <div
               key={theme.id}
-              className={`theme-card ${isHidden ? 'theme-hidden' : ''}`}
+              className={`theme-card ${isHidden ? 'theme-hidden' : ''} ${!isUnlocked ? 'theme-locked' : ''}`}
               style={{
-                borderColor: theme.palette.accent,
+                borderColor: isUnlocked ? theme.palette.accent : '#fbbf24',
               }}
             >
               <div className="theme-postcard">
                 <SceneBackdrop scene={theme.id} compact />
                 <div className="theme-postcard-overlay">
                   <span className="theme-icon">{theme.icon}</span>
-                  <span
-                    className="theme-badge"
-                    style={{
-                      backgroundColor: 'rgba(255, 255, 255, 0.92)',
-                      color: theme.palette.accentDark,
-                    }}
-                  >
-                    {stats.completedLessons}/{LESSONS_PER_LEVEL} Lessons
-                  </span>
+                  {isUnlocked ? (
+                    <span
+                      className="theme-badge"
+                      style={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                        color: theme.palette.accentDark,
+                      }}
+                    >
+                      {stats.completedLessons}/{LESSONS_PER_LEVEL} Lessons
+                    </span>
+                  ) : (
+                    <span className="theme-badge theme-locked-badge">
+                      🔒 ⭐ {unlockCost}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -152,24 +184,34 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
                 <h3 className="theme-name">{theme.name}</h3>
                 <p className="theme-subtitle">{theme.subtitle}</p>
 
-                <div className="progress-track">
-                  <div
-                    className="progress-fill"
-                    style={{
-                      width: `${stats.percent}%`,
-                      backgroundColor: theme.palette.accent,
-                    }}
-                  />
-                </div>
+                {isUnlocked && (
+                  <div className="progress-track">
+                    <div
+                      className="progress-fill"
+                      style={{
+                        width: `${stats.percent}%`,
+                        backgroundColor: theme.palette.accent,
+                      }}
+                    />
+                  </div>
+                )}
 
                 <div className="theme-card-actions">
-                  {!isHidden && (
+                  {!isHidden && isUnlocked && (
                     <button
                       className="btn btn-theme"
                       style={{ backgroundColor: theme.palette.accent }}
                       onClick={() => onSelectTheme(theme)}
                     >
                       Open Level Map →
+                    </button>
+                  )}
+                  {!isHidden && !isUnlocked && (
+                    <button
+                      className="btn btn-unlock-world"
+                      onClick={handleUnlockClick}
+                    >
+                      🔓 Unlock World (⭐ {unlockCost})
                     </button>
                   )}
                   {manageMode && (

@@ -16,6 +16,9 @@ export type MusicTrackId =
   | 'nature-pals'
   | 'space-quest'
   | 'craft-bakery'
+  | 'mythical-skies'
+  | 'coral-cove'
+  | 'dino-valley'
   | 'custom';
 
 const MUSIC_PREF_KEY = 'winters-spelling:music-enabled:v1';
@@ -104,6 +107,39 @@ const RICH_TRACKS: Record<MusicTrackId, RichTrack> = {
       { bass: 50, chord: [57, 60, 62, 65], lead: [74, 0, 72, 69, 0, 72, 74, 0] },
       { bass: 43, chord: [55, 58, 62, 65], lead: [70, 0, 74, 77, 0, 74, 72, 0] },
       { bass: 48, chord: [55, 58, 62, 64], lead: [72, 0, 70, 69, 0, 67, 69, 0] },
+    ],
+  },
+  // Mythical Skies: Soaring E-Lydian celestial harp + airy flute + sweeping pads
+  'mythical-skies': {
+    bpm: 84,
+    style: 'orchestral',
+    bars: [
+      { bass: 40, chord: [52, 56, 59, 63, 66], lead: [76, 78, 83, 80, 0, 76, 75, 0] },
+      { bass: 42, chord: [54, 58, 61, 64, 68], lead: [78, 80, 83, 85, 0, 80, 78, 0] },
+      { bass: 44, chord: [56, 59, 63, 66, 71], lead: [75, 78, 80, 76, 0, 75, 71, 0] },
+      { bass: 47, chord: [59, 63, 66, 68, 71], lead: [76, 80, 83, 78, 0, 75, 76, 0] },
+    ],
+  },
+  // Coral Cove: Shimmering undersea Rhodes & warm wave pads in Bb major
+  'coral-cove': {
+    bpm: 90,
+    style: 'rhodes',
+    bars: [
+      { bass: 46, chord: [58, 62, 65, 69], lead: [74, 0, 77, 81, 0, 77, 74, 0] },
+      { bass: 43, chord: [55, 58, 62, 65], lead: [72, 0, 74, 77, 0, 74, 70, 0] },
+      { bass: 39, chord: [51, 55, 58, 62], lead: [70, 0, 74, 77, 0, 79, 77, 0] },
+      { bass: 41, chord: [53, 57, 60, 62], lead: [74, 0, 72, 69, 0, 72, 74, 0] },
+    ],
+  },
+  // Dino Valley: Warm adventurous prehistoric folk guitar + flute + shaker in D major
+  'dino-valley': {
+    bpm: 106,
+    style: 'folk',
+    bars: [
+      { bass: 50, chord: [57, 62, 66, 69], lead: [74, 0, 76, 78, 81, 0, 78, 74] },
+      { bass: 47, chord: [54, 59, 62, 66], lead: [71, 0, 74, 78, 0, 76, 74, 0] },
+      { bass: 43, chord: [55, 59, 62, 66], lead: [71, 0, 74, 79, 0, 78, 74, 0] },
+      { bass: 45, chord: [57, 61, 64, 67], lead: [76, 0, 73, 69, 0, 73, 76, 0] },
     ],
   },
   // My Word List: Chill lo-fi study groove (Amaj7 -> F#m9 -> Dmaj7 -> E6)
