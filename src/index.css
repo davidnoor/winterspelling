@@ -423,6 +423,16 @@ button {
   color: #475569;
 }
 
+.build-footer {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+  letter-spacing: 0.04em;
+}
+
 /* Avatar / Full-Body Figure & Character Animations */
 .figure-idle {
   animation: gentleBreathe 3.2s ease-in-out infinite;

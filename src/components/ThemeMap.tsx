@@ -192,6 +192,10 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
           <p>All worlds are currently hidden! Click "Manage Worlds" to bring them back.</p>
         </div>
       )}
+
+      <footer className="build-footer" aria-label="App build version">
+        build {__APP_COMMIT__}
+      </footer>
       </div>
     </div>
   );

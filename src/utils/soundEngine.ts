@@ -316,9 +316,42 @@ class SoundEngine {
 
   /**
    * Recovers Web Audio playback after iOS/iPadOS SpeechRecognition releases the microphone.
+   * On iOS/iPadOS, SpeechRecognition switches the tab audio route to PlayAndRecord (quieter);
+   * closing and recreating the AudioContext cleanly restores full Playback volume.
    */
   public recoverAfterMic(): void {
     this.isDucked = false;
+    const isAppleTouch =
+      typeof navigator !== 'undefined' &&
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+    if (isAppleTouch && this.ctx) {
+      const oldCtx = this.ctx;
+      const wasLooping = this.loopTimer !== null;
+      this.stopLoop();
+      this.ctx = null;
+      this.musicMaster = null;
+      this.musicDry = null;
+      this.musicWetSend = null;
+      this.sfxGain = null;
+      this.noiseBuffer = null;
+      oldCtx.close().catch(() => {});
+
+      const freshCtx = this.ensureContext();
+      if (freshCtx && this.musicEnabled && (wasLooping || this.unlocked)) {
+        freshCtx
+          .resume()
+          .then(() => {
+            if (this.musicEnabled && this.loopTimer === null) {
+              this.startLoop();
+            }
+          })
+          .catch(() => {});
+      }
+      return;
+    }
+
     const ctx = this.ensureContext();
     if (!ctx) return;
     const restore = () => {

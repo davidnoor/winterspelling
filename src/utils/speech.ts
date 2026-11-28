@@ -143,7 +143,15 @@ export function listenForSpokenWord(callbacks: {
   recognition.maxAlternatives = 4;
 
   let finished = false;
+  let recovered = false;
   let safetyTimer: number | undefined;
+
+  const recoverAudioOnce = () => {
+    if (recovered) return;
+    recovered = true;
+    window.setTimeout(() => soundEngine.recoverAfterMic(), 200);
+  };
+
   const finish = () => {
     if (safetyTimer !== undefined) {
       window.clearTimeout(safetyTimer);
@@ -151,8 +159,6 @@ export function listenForSpokenWord(callbacks: {
     }
     if (!finished) {
       finished = true;
-      // Recover Web Audio after the microphone session closes on iPadOS/iOS
-      window.setTimeout(() => soundEngine.recoverAfterMic(), 250);
       callbacks.onEnd();
     }
   };
@@ -168,6 +174,7 @@ export function listenForSpokenWord(callbacks: {
       // ignore
     }
     finish();
+    recoverAudioOnce();
   }, 10000);
 
   recognition.onresult = (event) => {
@@ -222,6 +229,7 @@ export function listenForSpokenWord(callbacks: {
 
   recognition.onend = () => {
     finish();
+    recoverAudioOnce();
   };
 
   try {
@@ -229,6 +237,7 @@ export function listenForSpokenWord(callbacks: {
   } catch {
     callbacks.onError('Could not start the microphone — please try again.');
     finish();
+    recoverAudioOnce();
   }
 
   return () => {
@@ -238,5 +247,6 @@ export function listenForSpokenWord(callbacks: {
       // ignore
     }
     finish();
+    recoverAudioOnce();
   };
 }
