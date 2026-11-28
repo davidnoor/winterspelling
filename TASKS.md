@@ -25,7 +25,7 @@
   - Particle effects (sparkles, confetti, floating stars) on correct words and lesson completions, plus tactile game-like HUD & whimsical typography
 - [ ] Add fun minigames that Winter can spend earned Stars/points to play (arcade / reward break!)
 - [ ] Add adjustable character body shape in Character Studio
-- [ ] Auto-generate matching emoji (and optional example sentence + spelling hint) for newly added custom words using a Vercel Serverless Function + AI API (e.g. Gemini)
+- [x] Deterministic Unicode emoji matching (`emojilib`) for custom words + inline editor (emoji picker, sentence, hint) in My Word List
 - [x] Add full-screen / immersive mode (Fullscreen toggle + PWA standalone app manifest for iPad/phone) so it feels more like a video game
 - [ ] Playtest with Winter and tune word difficulty, speech rate/voice selection, and favorite themes
 - [x] Richer audio design (original, playful game feel):

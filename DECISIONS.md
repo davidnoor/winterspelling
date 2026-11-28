@@ -58,6 +58,10 @@ This file records human-made product and technical decisions for **Winter's Spel
 - **Decision:** Support 6 grade levels (Grades 1–6) across every theme world so each themed level dynamically serves 40 grade-appropriate words (10 lessons × 4 words) tailored to Winter's current level.
 - **Placement Test:** Add an encouraging, adaptive 8-word spoken placement test that adjusts difficulty up/down based on answers, recommends a Grade Level (1–6), awards bonus stars, and saves a dated placement history so Winter can re-test each year and see her growth.
 
+### 14. Deterministic Emoji Matching & Custom Word Editing
+- **Decision:** Use the deterministic Unicode keyword library `emojilib` (combined with our built-in 960-word dictionary) to automatically pick accurate emojis for newly added custom words — instant, offline-friendly, and zero API dependencies. Also allow editing existing custom words (word, emoji via searchable picker, example sentence, and hint) directly in **My Word List**.
+
+
 
 
 

@@ -9,24 +9,11 @@ export function isSpeechSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
-function pickFriendlyEnglishVoice(): SpeechSynthesisVoice | null {
-  if (!isSpeechSupported()) return null;
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return null;
-
-  const englishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
-  const preferredNames = ['Samantha', 'Karen', 'Victoria', 'Google US English', 'Aria', 'Ava'];
-
-  for (const name of preferredNames) {
-    const match = englishVoices.find((v) => v.name.includes(name));
-    if (match) return match;
+function getPreferredEnglishLang(): string {
+  if (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('en')) {
+    return navigator.language;
   }
-
-  return (
-    englishVoices.find((v) => v.lang === 'en-US') ??
-    englishVoices[0] ??
-    null
-  );
+  return 'en-US';
 }
 
 export function speakText(text: string, rate = 0.88, onEnd?: () => void): void {
@@ -40,13 +27,10 @@ export function speakText(text: string, rate = 0.88, onEnd?: () => void): void {
     window.speechSynthesis.cancel();
     soundEngine.duckMusic(true);
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
+    // Respect the device/OS default voice settings instead of forcing a hardcoded voice
+    utterance.lang = getPreferredEnglishLang();
     utterance.rate = rate;
-    utterance.pitch = 1.05;
-    const voice = pickFriendlyEnglishVoice();
-    if (voice) {
-      utterance.voice = voice;
-    }
+    utterance.pitch = 1.0;
     const handleDone = () => {
       soundEngine.duckMusic(false);
       onEnd?.();

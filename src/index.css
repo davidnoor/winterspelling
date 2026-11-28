@@ -1713,6 +1713,120 @@ button {
   flex-shrink: 0;
 }
 
+.vocab-word-emoji-btn {
+  font-size: 1.7rem;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.vocab-word-emoji-btn:hover {
+  transform: scale(1.08);
+  border-color: #0d9488;
+}
+
+.vocab-word-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.emoji-trigger-btn {
+  width: 48px;
+  height: 46px;
+  border-radius: 14px;
+  background: #f0fdfa;
+  border: 2px solid #5eead4;
+  font-size: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.12s ease;
+}
+
+.emoji-trigger-btn:hover {
+  transform: scale(1.06);
+}
+
+.emoji-picker-box {
+  background: #ffffff;
+  border: 2px solid #99f6e4;
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+
+.emoji-picker-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.emoji-search-input {
+  flex: 1;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  font-size: 0.9rem;
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.emoji-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 6px;
+}
+
+.emoji-choice-btn {
+  height: 38px;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+}
+
+.emoji-choice-btn:hover {
+  background: #f0fdfa;
+  border-color: #5eead4;
+}
+
+.emoji-choice-btn.active {
+  background: #ccfbf1;
+  border-color: #0d9488;
+}
+
+.vocab-edit-card {
+  background: #f0fdfa;
+  border: 2.5px solid #5eead4;
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vocab-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 .vocab-word-title {
   font-size: 1.12rem;
   font-weight: 800;

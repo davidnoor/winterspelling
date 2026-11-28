@@ -322,6 +322,26 @@ export const App: React.FC = () => {
     }));
   };
 
+  const handleUpdateCustomWord = (oldWord: string, nextEntry: WordEntry) => {
+    setPlayer((prev) => {
+      const nextWords = prev.customWords.map((w) =>
+        w.word.toLowerCase() === oldWord.toLowerCase() ? nextEntry : w,
+      );
+      const nextProgress = { ...prev.wordProgress };
+      const oldKey = getWordKey('custom', oldWord);
+      const newKey = getWordKey('custom', nextEntry.word);
+      if (oldKey !== newKey && nextProgress[oldKey]) {
+        nextProgress[newKey] = nextProgress[oldKey];
+        delete nextProgress[oldKey];
+      }
+      return {
+        ...prev,
+        customWords: nextWords,
+        wordProgress: nextProgress,
+      };
+    });
+  };
+
   const handleRemoveCustomWord = (word: string) => {
     setPlayer((prev) => ({
       ...prev,
@@ -368,6 +388,7 @@ export const App: React.FC = () => {
       <VocabStudio
         player={player}
         onAddWord={handleAddCustomWord}
+        onUpdateWord={handleUpdateCustomWord}
         onRemoveWord={handleRemoveCustomWord}
         onStartPractice={() => navigateTo({ type: 'play-custom' })}
         onBack={() => navigateBack({ type: 'home' })}

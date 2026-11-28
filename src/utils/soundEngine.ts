@@ -691,6 +691,17 @@ class SoundEngine {
 
   // --- Tactile UI & Gameplay Sound Effects ---
 
+  public playTone(
+    startFreq: number,
+    endFreq: number,
+    offset: number,
+    duration: number,
+    type: OscillatorType = 'sine',
+    peakGain = 0.14,
+  ) {
+    this.playSfxTone(startFreq, endFreq, offset, duration, type, peakGain);
+  }
+
   private playSfxTone(
     startFreq: number,
     endFreq: number,
