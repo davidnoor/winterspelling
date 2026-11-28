@@ -3,7 +3,7 @@ import { getLessonWords, getReviewWords } from '../data/themes';
 import { DifficultyMode, PlayerState, ThemePack, WordEntry } from '../types/game';
 import { playIdleNudge } from '../utils/companionSounds';
 import { soundEngine } from '../utils/soundEngine';
-import { isSpeechSupported, speakSentence, speakWord } from '../utils/speech';
+import { isSpeechSupported, speakMisspelling, speakSentence, speakWord } from '../utils/speech';
 import { CelebrationBurst } from './CelebrationBurst';
 import { CharacterAvatar } from './CharacterAvatar';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -342,7 +342,10 @@ export const SpellingGame: React.FC<SpellingGameProps> = ({
           }
           setWrongIndices(bad);
         }
-        setFeedbackMsg('Almost! The red letters are in the wrong spot — give it another try 💛');
+        setFeedbackMsg(`That says "${attempt}" — red letters are in the wrong spot 💛`);
+        window.setTimeout(() => {
+          speakMisspelling(attempt, word);
+        }, 280);
         window.setTimeout(() => {
           setStatus('playing');
         }, 700);

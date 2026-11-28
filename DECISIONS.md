@@ -65,6 +65,10 @@ This file records human-made product and technical decisions for **Winter's Spel
 - **Decision:** Add three new full worlds — **Mythical Skies** (Winter's idea: mythical creatures & floating sky realms, unlockable for 300 ⭐), **Coral Cove** (undersea reef & mermaids, unlockable for 500 ⭐), and **Dino Valley** (prehistoric jungle & dinosaurs, unlockable for 750 ⭐) — each with custom illustrated backdrops, adventure-map art, music, and Grades 1–6 words.
 - **Fry & Dolch Integration:** Blend 1 grade-appropriate Fry/Dolch high-frequency sight word into every 4-word lesson (3 themed words + 1 Fry/Dolch word) across all 7 worlds and all 6 grade levels.
 
+### 16. Phonetic Pronunciation of Misspellings
+- **Decision:** When a word is misspelled, gently pronounce what the child actually wrote phonetically (`"That says <misspelling>. Try <word>."`) so they can hear how their letters sound compared to the real word.
+
+
 
 
 

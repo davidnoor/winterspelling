@@ -72,6 +72,60 @@ export function speakSentence(sentence: string, onEnd?: () => void): void {
   speakText(sentence, 0.92, onEnd);
 }
 
+const COMMON_CONSONANT_CLUSTERS = new Set([
+  'bl', 'br', 'ch', 'ck', 'cl', 'cr', 'dr', 'fl', 'fr', 'gh', 'gl', 'gr',
+  'kn', 'ng', 'nk', 'ph', 'pl', 'pr', 'qu', 'sc', 'sh', 'sk', 'sl', 'sm',
+  'sn', 'sp', 'st', 'sw', 'th', 'tr', 'tw', 'wh', 'wr', 'nt', 'nd', 'mp',
+  'lt', 'ld', 'lk', 'rk', 'rm', 'rn', 'rt', 'ft', 'pt', 'ct', 'xt',
+]);
+
+/**
+ * Prepares a misspelled word so the browser's TTS reads it phonetically
+ * instead of spelling out individual letter names (e.g. "drgn" -> "druhgun").
+ */
+function toPhoneticReadable(raw: string): string {
+  const w = raw.trim().toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return '';
+
+  // If it already contains a vowel and has no impossible 4+ consonant runs, TTS handles it phonetically
+  const hasVowel = /[aeiouy]/.test(w);
+  const hasHugeCluster = /[^aeiouy]{4,}/.test(w);
+  if (hasVowel && !hasHugeCluster) {
+    return w;
+  }
+
+  // Gently insert a soft "uh" between unpronounceable consonant pairs so TTS sounds it out
+  let out = '';
+  let consonantRun = 0;
+  for (let i = 0; i < w.length; i++) {
+    const ch = w[i];
+    const isVowel = /[aeiouy]/.test(ch);
+    if (isVowel) {
+      consonantRun = 0;
+      out += ch;
+    } else {
+      const pair = i > 0 ? w[i - 1] + ch : '';
+      if (consonantRun >= 2 || (consonantRun === 1 && !COMMON_CONSONANT_CLUSTERS.has(pair) && !hasVowel)) {
+        out += 'uh';
+        consonantRun = 0;
+      }
+      out += ch;
+      consonantRun += 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Playfully pronounces what the child misspelled phonetically, followed by the target word,
+ * so they can hear the difference between what they spelled and the real word.
+ */
+export function speakMisspelling(attempt: string, targetWord: string): void {
+  const phonetic = toPhoneticReadable(attempt);
+  if (!phonetic) return;
+  speakText(`That says ${phonetic}. Try ${targetWord.toLowerCase()}.`, 0.85);
+}
+
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
 }
