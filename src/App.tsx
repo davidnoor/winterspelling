@@ -1,4 +1,5 @@
 import type { User } from '@supabase/supabase-js';
+import { Analytics } from '@vercel/analytics/react';
 import React, { useEffect, useRef, useState } from 'react';
 import { AudioControls } from './components/AudioControls';
 import { AuthModal, SyncStatus } from './components/AuthModal';
@@ -483,6 +484,7 @@ export const App: React.FC = () => {
       {content}
       <AudioControls />
       <FullscreenToggle />
+      <Analytics />
       {authModalOpen && (
         <AuthModal
           user={user}
