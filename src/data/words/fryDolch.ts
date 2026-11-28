@@ -150,6 +150,10 @@ function themeOffset(themeId: string): number {
   return sum;
 }
 
+export function getFryDolchGradeWords(gradeLevel: GradeLevel): WordEntry[] {
+  return toWordEntries(FRY_DOLCH_RAW[gradeLevel] ?? FRY_DOLCH_RAW[3]);
+}
+
 /**
  * Returns 1 deterministic Fry/Dolch sight word for a given (theme, grade, lessonIndex)
  * so every 4-word lesson blends 3 themed words + 1 grade-appropriate sight word.
@@ -159,8 +163,7 @@ export function getFryDolchWordForLesson(
   gradeLevel: GradeLevel,
   lessonIndex: number,
 ): WordEntry {
-  const bank = FRY_DOLCH_RAW[gradeLevel] ?? FRY_DOLCH_RAW[3];
-  const entries = toWordEntries(bank);
+  const entries = getFryDolchGradeWords(gradeLevel);
   const idx = (themeOffset(themeId) + lessonIndex) % entries.length;
   return entries[idx];
 }

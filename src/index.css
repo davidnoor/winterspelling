@@ -466,12 +466,173 @@ button {
 
 .build-footer {
   margin-top: 28px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
   text-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
   letter-spacing: 0.04em;
+}
+
+.dev-editor-launch-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fde047;
+  border: 1.5px solid rgba(253, 224, 71, 0.55);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.dev-editor-launch-btn:hover {
+  background: rgba(15, 23, 42, 0.9);
+}
+
+/* Dev-Only Local Level Editor */
+.dev-editor-page {
+  min-height: 100vh;
+  background: linear-gradient(150deg, #1e293b, #312e81);
+  padding: 20px 18px 80px;
+}
+
+.dev-editor-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dev-editor-status {
+  background: #ecfdf5;
+  border: 2px solid #6ee7b7;
+  color: #065f46;
+  border-radius: 16px;
+  padding: 12px 16px;
+  font-weight: 800;
+}
+
+.dev-editor-toolbar {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dev-target-tabs,
+.dev-grade-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dev-sub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dev-filter-input {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  font-size: 0.95rem;
+  font-family: inherit;
+  font-weight: 600;
+  min-width: 220px;
+}
+
+.dev-editor-table-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dev-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-weight: 800;
+  color: #334155;
+}
+
+.dev-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dev-word-row {
+  display: grid;
+  grid-template-columns: 145px 150px 1.4fr 1.1fr auto;
+  gap: 8px;
+  align-items: center;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+@media (max-width: 960px) {
+  .dev-word-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dev-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dev-row-badge {
+  font-size: 0.76rem;
+  font-weight: 900;
+  background: #ede9fe;
+  color: #5b21b6;
+  padding: 3px 7px;
+  border-radius: 8px;
+  min-width: 34px;
+  text-align: center;
+}
+
+.dev-input-emoji {
+  width: 44px;
+  text-align: center;
+  font-size: 1.25rem;
+  padding: 5px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+}
+
+.dev-input-word,
+.dev-input-sentence,
+.dev-input-hint {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.dev-input-word {
+  font-weight: 800;
+}
+
+.dev-row-actions {
+  display: flex;
+  gap: 4px;
 }
 
 /* Avatar / Full-Body Figure & Character Animations */

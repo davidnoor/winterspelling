@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AudioControls } from './components/AudioControls';
 import { AuthModal, SyncStatus } from './components/AuthModal';
 import { CharacterStudio } from './components/CharacterStudio';
+import { DevLevelEditor } from './components/DevLevelEditor';
 import { FullscreenToggle } from './components/FullscreenToggle';
 import { LevelMap } from './components/LevelMap';
 import { PlacementTest } from './components/PlacementTest';
@@ -34,6 +35,7 @@ type Screen =
   | { type: 'studio' }
   | { type: 'vocab' }
   | { type: 'placement' }
+  | { type: 'dev-editor' }
   | { type: 'play-custom' }
   | { type: 'level'; themeId: string; focusLesson?: number }
   | { type: 'play'; themeId: string; lessonIndex: number };
@@ -374,6 +376,8 @@ export const App: React.FC = () => {
         onBack={() => navigateBack({ type: 'home' })}
       />
     );
+  } else if (screen.type === 'dev-editor' && import.meta.env.DEV) {
+    content = <DevLevelEditor onBack={() => navigateBack({ type: 'home' })} />;
   } else if (screen.type === 'placement') {
     content = (
       <PlacementTest
@@ -467,6 +471,7 @@ export const App: React.FC = () => {
         onOpenStudio={() => navigateTo({ type: 'studio' })}
         onOpenVocab={() => navigateTo({ type: 'vocab' })}
         onOpenPlacement={() => navigateTo({ type: 'placement' })}
+        onOpenDevEditor={import.meta.env.DEV ? () => navigateTo({ type: 'dev-editor' }) : undefined}
         onOpenAuth={openAuthModal}
         onToggleThemeVisibility={handleToggleThemeVisibility}
       />

@@ -17,6 +17,7 @@ interface ThemeMapProps {
   onOpenStudio: () => void;
   onOpenVocab: () => void;
   onOpenPlacement: () => void;
+  onOpenDevEditor?: () => void;
   onOpenAuth: () => void;
   onToggleThemeVisibility: (themeId: string) => void;
 }
@@ -31,6 +32,7 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
   onOpenStudio,
   onOpenVocab,
   onOpenPlacement,
+  onOpenDevEditor,
   onOpenAuth,
   onToggleThemeVisibility,
 }) => {
@@ -236,7 +238,16 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
       )}
 
       <footer className="build-footer" aria-label="App build version">
-        build {__APP_COMMIT__}
+        <span>build {__APP_COMMIT__}</span>
+        {import.meta.env.DEV && onOpenDevEditor && (
+          <button
+            type="button"
+            className="dev-editor-launch-btn"
+            onClick={onOpenDevEditor}
+          >
+            🛠️ Level Editor (Dev)
+          </button>
+        )}
       </footer>
       </div>
     </div>

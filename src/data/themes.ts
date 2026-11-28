@@ -382,16 +382,16 @@ export function getWordKey(
   return `${themeId}:g${gradeLevel}:${word.toLowerCase()}`;
 }
 
-function getRawThemedWordsForGrade(theme: ThemePack, gradeLevel: GradeLevel): WordEntry[] {
+export function getRawThemedWordsForGrade(theme: ThemePack, gradeLevel: GradeLevel): WordEntry[] {
   const fullBank = FULL_GRADE_BANKS[theme.id];
   if (fullBank) {
     return toWordEntries(fullBank[gradeLevel] ?? fullBank[3]);
   }
-  if (gradeLevel === 3) return theme.words;
   const banks = EXTRA_GRADE_BANKS[theme.id];
-  if (!banks) return theme.words;
-  const raw = banks[gradeLevel];
-  return raw ? toWordEntries(raw) : theme.words;
+  if (banks?.[gradeLevel]) {
+    return toWordEntries(banks[gradeLevel]!);
+  }
+  return theme.words;
 }
 
 /**
