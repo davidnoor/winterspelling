@@ -361,6 +361,10 @@ button {
   flex: 1;
 }
 
+.theme-card.theme-clickable {
+  cursor: pointer;
+}
+
 .theme-card.theme-hidden {
   opacity: 0.55;
   filter: grayscale(0.4);

@@ -152,12 +152,30 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
             }
           };
 
+          const handleCardClick = () => {
+            if (isHidden) return;
+            if (isUnlocked) {
+              onSelectTheme(theme);
+            } else {
+              handleUnlockClick();
+            }
+          };
+
           return (
             <div
               key={theme.id}
-              className={`theme-card ${isHidden ? 'theme-hidden' : ''} ${!isUnlocked ? 'theme-locked' : ''}`}
+              className={`theme-card ${isHidden ? 'theme-hidden' : 'theme-clickable'} ${!isUnlocked ? 'theme-locked' : ''}`}
               style={{
                 borderColor: isUnlocked ? theme.palette.accent : '#fbbf24',
+              }}
+              onClick={handleCardClick}
+              role={!isHidden ? 'button' : undefined}
+              tabIndex={!isHidden ? 0 : undefined}
+              onKeyDown={(e) => {
+                if (!isHidden && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  handleCardClick();
+                }
               }}
             >
               <div className="theme-postcard">
@@ -201,25 +219,37 @@ export const ThemeMap: React.FC<ThemeMapProps> = ({
                 <div className="theme-card-actions">
                   {!isHidden && isUnlocked && (
                     <button
+                      type="button"
                       className="btn btn-theme"
                       style={{ backgroundColor: theme.palette.accent }}
-                      onClick={() => onSelectTheme(theme)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectTheme(theme);
+                      }}
                     >
                       Open Level Map →
                     </button>
                   )}
                   {!isHidden && !isUnlocked && (
                     <button
+                      type="button"
                       className="btn btn-unlock-world"
-                      onClick={handleUnlockClick}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUnlockClick();
+                      }}
                     >
                       🔓 Unlock World (⭐ {unlockCost})
                     </button>
                   )}
                   {manageMode && (
                     <button
+                      type="button"
                       className="btn btn-secondary btn-sm"
-                      onClick={() => onToggleThemeVisibility(theme.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleThemeVisibility(theme.id);
+                      }}
                     >
                       {isHidden ? 'Show World' : 'Hide World'}
                     </button>
